@@ -1,0 +1,518 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #0a0907; }
+    #P-world { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+    #P-sky { position: absolute; left: -192px; top: -420px; width: 2304px; height: 1296px; }
+    .P-tile { position: absolute; left: 0; top: 0; }
+    .P-tile img { position: absolute; top: 0; display: block; }
+    .P-flip { transform: scaleX(-1); }
+    .P-fogc { position: absolute; left: 0; top: 0; width: 3840px; height: 1080px; }
+    .P-haze { position: absolute; left: -400px; top: -300px; width: 2720px; height: 1680px; opacity: 0;
+      background: linear-gradient(180deg, #a99a64 0%, #b9a86a 35%, #7d7354 70%, #3a3830 100%); }
+    .P-pose { position: absolute; left: 0; top: 0; opacity: 0; }
+    .P-pose img { display: block; width: 100%; }
+    #P-k, #P-kg { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+    .P-passer { position: absolute; left: 0; top: 0; width: 193px; opacity: 0; }
+    .P-passer img { display: block; width: 100%; }
+    .P-eye { position: absolute; width: 22px; height: 13px; margin: -6px 0 0 -11px; border-radius: 50%; opacity: 0;
+      background: radial-gradient(ellipse at 50% 50%, #fff6c8 0%, #e8cf72 45%, #b88a2a 75%, rgba(184,138,42,0) 100%);
+      box-shadow: 0 0 16px 6px rgba(232, 200, 100, 0.5); }
+    .P-shade { position: absolute; width: 120px; height: 80px; margin: -40px 0 0 -48px; border-radius: 50%; opacity: 0;
+      background: radial-gradient(ellipse, rgba(10, 8, 5, 0.85) 0%, rgba(10, 8, 5, 0.5) 45%, rgba(10, 8, 5, 0) 72%); }
+    .P-pupil { position: absolute; left: 8px; top: 2px; width: 6px; height: 9px; border-radius: 50%; background: #120c04; }
+    #P-bag, #P-other, #P-otherd { position: absolute; left: 0; top: 0; opacity: 0; }
+    #P-bag img, #P-other img, #P-otherd img { display: block; width: 100%; }
+    .P-dust { position: absolute; width: 40px; height: 24px; margin: -12px 0 0 -20px; border-radius: 50%; opacity: 0;
+      background: radial-gradient(ellipse, rgba(150, 140, 110, 0.75), rgba(150, 140, 110, 0) 70%); }
+    #P-ins { position: absolute; inset: 0; overflow: hidden; }
+    .P-insimg { position: absolute; left: -192px; top: -108px; width: 2304px; height: 1296px; opacity: 0; transform-origin: 50% 45%; }
+    #P-ins-haze { position: absolute; left: -10%; top: -10%; width: 120%; height: 120%; opacity: 0;
+      background: radial-gradient(ellipse at 50% 55%, rgba(185,168,106,0.55) 0%, #a99a64 55%, #6f664a 100%); }
+    #P-ins-eyes { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; }
+    .P-fgi { position: absolute; left: 0; top: 0; opacity: 0; }
+    .P-tile img.P-faded { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--fade)); mask-image: linear-gradient(to right, transparent 0, #000 var(--fade)); }
+    .P-side { position: absolute; top: -10%; width: 70%; height: 120%; opacity: 0; }
+    #P-sideL { left: -70%; background: linear-gradient(90deg, #8f8458 0%, #a99a64 60%, rgba(169,154,100,0) 100%); }
+    #P-sideR { right: -70%; background: linear-gradient(270deg, #8f8458 0%, #a99a64 60%, rgba(169,154,100,0) 100%); }
+    #P-warm { position: absolute; inset: 0; opacity: 0; mix-blend-mode: soft-light;
+      background: radial-gradient(ellipse at 48% 46%, rgba(255, 196, 110, 0.9), rgba(160, 90, 40, 0.9) 75%); }
+    #P-desat { position: absolute; inset: 0; opacity: 0; background: #808080; mix-blend-mode: saturation; }
+    #P-vig { position: absolute; left: -10%; top: -10%; width: 120%; height: 120%;
+      background: radial-gradient(ellipse at 50% 48%, rgba(0,0,0,0) 34%, rgba(8,6,4,0.55) 58%, rgba(6,5,3,0.96) 80%); }
+    #P-halo { position: absolute; left: 0; top: 0; width: 420px; height: 420px; margin: -210px 0 0 -210px; opacity: 0; mix-blend-mode: multiply;
+      background: radial-gradient(circle, rgba(160, 34, 22, 0.62) 0%, rgba(150, 28, 18, 0.42) 30%, rgba(130, 22, 14, 0.16) 52%, rgba(120, 20, 12, 0) 70%); }
+    .P-iris { position: absolute; left: 0; width: 1920px; height: 560px; background: #050505; }
+    #P-irisT { top: 0; } #P-irisB { bottom: 0; }
+    #P-glow { position: absolute; left: 160px; top: 520px; width: 1600px; height: 40px; border-radius: 50%; opacity: 0;
+      background: radial-gradient(ellipse at 50% 50%, rgba(244, 228, 160, 1) 0%, rgba(214, 190, 110, 0.75) 30%, rgba(185, 168, 106, 0) 70%); }
+    #P-flash { position: absolute; inset: 0; background: #0b0906; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="P" data-width="1920" data-height="1080" data-layout-allow-overflow>
+    <div id="P-world">
+      <img id="P-sky" src="assets/img/street-sky.png" alt="" />
+      <div class="P-tile" id="P-tower"><img src="assets/img/street-tower.png" data-k="street-tower" alt="" /><img src="assets/img/street-tower.png" data-k="street-tower" alt="" /><img src="assets/img/street-tower.png" data-k="street-tower" alt="" /></div>
+      <div class="P-haze" id="P-haze-tower"></div>
+      <canvas class="P-fogc" id="P-fog1" width="1920" height="540"></canvas>
+      <div class="P-tile" id="P-mid"><img src="assets/img/street-mid.png" data-k="street-mid" alt="" /><img src="assets/img/street-mid-b.png" data-k="street-mid-b" alt="" /><img src="assets/img/street-mid.png" data-k="street-mid" alt="" /><img src="assets/img/street-mid-b.png" data-k="street-mid-b" alt="" /></div>
+      <div id="P-eyes"></div>
+      <div class="P-haze" id="P-haze-mid"></div>
+      <canvas class="P-fogc" id="P-fog2" width="1920" height="540"></canvas>
+      <div class="P-tile" id="P-ground"><img src="assets/img/ground-tile.png" data-k="ground-tile" alt="" /><img src="assets/img/ground-tile.png" data-k="ground-tile" alt="" /><img src="assets/img/ground-tile.png" data-k="ground-tile" alt="" /><img src="assets/img/ground-tile.png" data-k="ground-tile" alt="" /></div>
+      <div class="P-passer" id="P-ps0"><img src="assets/img/passer-0.png" alt="" /></div>
+      <div class="P-passer" id="P-ps1"><img src="assets/img/passer-1.png" alt="" /></div>
+      <div class="P-passer" id="P-ps2"><img src="assets/img/passer-2.png" alt="" /></div>
+      <div id="P-kg">
+        <div class="P-pose" data-pose="walk"><img src="assets/img/kohler-walk.png" alt="" /></div>
+        <div class="P-pose" data-pose="cover"><img src="assets/img/kohler-cover.png" alt="" /></div>
+        <div class="P-pose" data-pose="gasp"><img src="assets/img/kohler-gasp.png" alt="" /></div>
+        <div class="P-pose" data-pose="limp"><img src="assets/img/kohler-limp.png" alt="" /></div>
+        <div class="P-pose" data-pose="kneel"><img src="assets/img/kohler-kneel-empty.png" alt="" /></div>
+        <div class="P-pose" data-pose="down"><img src="assets/img/kohler-down.png" alt="" /></div>
+      </div>
+      <div id="P-k">
+        <div class="P-pose" data-pose="walk"><img src="assets/img/kohler-walk.png" alt="" /></div>
+        <div class="P-pose" data-pose="cover"><img src="assets/img/kohler-cover.png" alt="" /></div>
+        <div class="P-pose" data-pose="gasp"><img src="assets/img/kohler-gasp.png" alt="" /></div>
+        <div class="P-pose" data-pose="limp"><img src="assets/img/kohler-limp.png" alt="" /></div>
+        <div class="P-pose" data-pose="kneel"><img src="assets/img/kohler-kneel-empty.png" alt="" /></div>
+        <div class="P-pose" data-pose="down"><img src="assets/img/kohler-down.png" alt="" /></div>
+      </div>
+      <div id="P-bag"><img src="assets/img/bag.png" alt="" /></div>
+      <div class="P-dust" id="P-dust0"></div><div class="P-dust" id="P-dust1"></div><div class="P-dust" id="P-dust2"></div>
+      <div id="P-fg">
+        <img class="P-fgi" id="P-fg0" src="assets/img/lamp-fg.png" data-k="lamp-fg" alt="" />
+        <img class="P-fgi" id="P-fg1" src="assets/img/crate-0.png" data-k="crate-0" alt="" />
+        <img class="P-fgi" id="P-fg2" src="assets/img/lamp-fg.png" data-k="lamp-fg" alt="" />
+        <img class="P-fgi" id="P-fg3" src="assets/img/crate-1.png" data-k="crate-1" alt="" />
+        <img class="P-fgi" id="P-fg4" src="assets/img/crate-2.png" data-k="crate-2" alt="" />
+      </div>
+      <div class="P-haze" id="P-haze-near"></div>
+      <canvas class="P-fogc" id="P-fog3" width="1920" height="540"></canvas>
+      <div id="P-other"><img src="assets/img/other-down.png" alt="" /></div>
+      <div id="P-otherd"><img src="assets/img/other-down-detail.png" alt="" /></div>
+      <div class="P-side" id="P-sideL"></div>
+      <div class="P-side" id="P-sideR"></div>
+    </div>
+    <div id="P-ins">
+      <img class="P-insimg" id="P-ins-ham" src="assets/img/ham-close.png" alt="" />
+      <img class="P-insimg" id="P-ins-alley" src="assets/img/alley.png" alt="" />
+      <img class="P-insimg" id="P-ins-happy" src="assets/img/kohler-face-happy.png" alt="" />
+      <img class="P-insimg" id="P-ins-tower" src="assets/img/tower-fog.png" alt="" />
+      <img class="P-insimg" id="P-ins-boots" src="assets/img/boots.png" alt="" />
+      <img class="P-insimg" id="P-ins-fever" src="assets/img/kohler-face-fever.png" alt="" />
+      <img class="P-insimg" id="P-ins-facedown" src="assets/img/kohler-face-down.png" alt="" />
+      <img class="P-insimg" id="P-ins-otherface" src="assets/img/other-face.png" alt="" />
+      <div id="P-ins-eyes"><div class="P-shade" id="P-ins-eshade"></div><div class="P-eye" id="P-ins-e0"><div class="P-pupil"></div></div><div class="P-eye" id="P-ins-e1"><div class="P-pupil"></div></div></div>
+      <div id="P-ins-haze"></div>
+    </div>
+    <div id="P-warm"></div>
+    <div id="P-desat"></div>
+    <div id="P-vig"></div>
+    <div id="P-halo"></div>
+    <div id="P-flash"></div>
+    <div class="P-iris" id="P-irisT"></div>
+    <div class="P-iris" id="P-irisB"></div>
+    <div id="P-glow"></div>
+  </div>
+  <script>
+    (function () {
+      const SYNC = {"s1End": 62.1, "armsSlow0": 9.06, "armsSlow1": 24.76, "walk0": 29.55, "walk1": 38.68, "pus0": 49.11, "pus1": 52.94, "face0": 52.94, "quillIn": 62.1, "q1": [[68.0, 74.82], [74.82, 78.58], [78.58, 82.98], [82.98, 85.88], [85.88, 92.52], [92.52, 98.4]], "q2": [[98.4, 103.7], [103.7, 110.1]], "pct": 105.54, "pctEnd": 107.25, "hmm": 107.25, "precise": 110.1, "q2End": 110.1, "street": 123.84, "kohlerWalk": 127.26, "wolfLook": 133.58, "wolf": 137.44, "wolf2": 145.49, "inner1": 150.92, "inner1End": 171.0, "hamLook": 171.0, "swallowLine": 184.4, "fog0": 186.7, "tower": 193.48, "people": 199.94, "forgot": 203.96, "cover": 209.78, "mutter": 211.8, "faster": 215.74, "step1": 218.35, "step2": 219.49, "step3": 220.86, "burn": 224.76, "chest": 227.86, "inner2": 233.72, "inner2End": 246.86, "dizzy": 246.98, "gasp0": 252.64, "gasp1": 257.8, "hear": 257.8, "drop": 263.68, "dropEnd": 265.24, "crouch": 265.24, "fall": 268.28, "drag": 269.44, "dragEnd": 274.4, "phlegm": 274.4, "bellows": 283.54, "thud": 285.74, "thudEnd": 287.42, "see": 287.42, "gray": 298.12, "seeEnd": 299.64, "q1c": [[[68.0, 68.02], [68.0, 68.02], [68.02, 68.5], [68.5, 68.98], [68.98, 69.58], [68.98, 69.58], [69.76, 70.15], [70.15, 70.54], [70.54, 70.81], [70.81, 71.26], [71.3, 71.53], [71.53, 71.8], [71.8, 72.07], [72.07, 72.34], [72.34, 72.61], [72.61, 72.88], [72.88, 73.48], [72.88, 73.48], [73.63, 73.7], [73.7, 73.98], [73.98, 74.24], [74.24, 74.51], [74.51, 74.82]], [[74.82, 75.13], [75.13, 75.58], [75.58, 75.75], [75.75, 76.08], [76.08, 76.36], [76.36, 76.67], [76.67, 76.97], [76.97, 77.3], [77.3, 77.5], [77.5, 77.72], [77.72, 77.93], [77.93, 78.14], [78.14, 78.45], [78.45, 78.58]], [[78.58, 78.86], [78.86, 79.33], [79.33, 79.42], [79.42, 79.7], [79.7, 79.98], [79.98, 80.26], [80.26, 80.53], [80.53, 80.86], [80.86, 81.46], [81.56, 81.62], [81.62, 81.96], [81.96, 82.26], [82.26, 82.6], [82.6, 82.98]], [[82.98, 83.2], [83.2, 83.41], [83.41, 83.73], [83.73, 83.84], [83.84, 84.08], [84.08, 84.27], [84.27, 84.49], [84.49, 84.71], [84.71, 84.93], [84.93, 85.15], [85.15, 85.37], [85.37, 85.58], [85.58, 85.88]], [[85.88, 86.13], [86.13, 86.54], [86.54, 86.64], [86.64, 86.99], [86.99, 87.16], [87.16, 87.42], [87.42, 87.68], [87.68, 88.28], [87.68, 88.28], [88.35, 88.88], [88.88, 89.06], [89.06, 89.41], [89.41, 89.66], [89.66, 90.0], [90.0, 90.34], [90.34, 90.94], [90.34, 90.94], [91.06, 91.25], [91.25, 91.45], [91.45, 91.7], [91.7, 91.93], [91.93, 92.06], [92.06, 92.26], [92.26, 92.52]], [[92.52, 92.8], [92.8, 93.27], [93.27, 93.36], [93.36, 93.64], [93.64, 94.21], [93.64, 94.21], [94.21, 94.54], [94.54, 94.82], [94.82, 95.29], [95.29, 95.38], [95.38, 95.66], [95.66, 95.94], [95.94, 96.26], [96.26, 96.56], [96.56, 96.86], [96.86, 97.16], [97.16, 97.45], [97.45, 97.76], [97.76, 98.17], [98.17, 98.4]]], "q2c": [[[98.4, 98.72], [98.72, 99.16], [99.16, 99.69], [99.16, 99.69], [99.69, 100.01], [100.01, 100.36], [100.36, 100.59], [100.59, 101.05], [101.05, 101.12], [101.12, 101.27], [101.27, 101.5], [101.5, 101.76], [101.76, 101.94], [101.94, 102.12], [102.12, 102.3], [102.3, 102.48], [102.48, 102.67], [102.67, 102.87], [102.87, 103.07], [103.07, 103.26], [103.26, 103.47], [103.47, 103.7]], [[103.7, 104.07], [104.07, 104.46], [104.46, 104.8], [104.8, 105.17], [105.17, 105.54], [105.54, 106.11], [106.11, 106.68], [106.68, 107.25], [107.25, 107.46], [107.46, 108.06], [107.46, 108.06], [108.22, 108.45], [108.45, 108.78], [108.78, 109.38], [108.78, 109.38], [109.44, 109.77], [109.77, 110.1]]]};  // generated by tools/align.py
+      const P = "P";
+      const BASE = 0;
+      const D = 1;
+      const MAN = {};
+      const J = window.JG;
+      const set = gsap.set;
+      const kf = J.kf, clamp = J.clamp, noise = J.noise1;
+      const $ = (s) => document.querySelector("#" + P + "-" + s);
+      const S = SYNC;
+
+      // ---------------------------------------------------------------- world beats (absolute seconds)
+      const T = {
+        open: 116.0, enter: S.kohlerWalk, scroll0: S.kohlerWalk + 5.0,
+        eyes0: S.wolfLook, eyes1: S.inner1, wolf: S.wolf, wolf2: S.wolf2,
+        inner1: S.inner1, inner1End: S.inner1End, hamCut: S.hamLook + 5.4, swallow: S.swallowLine + 0.1,
+        fog0: S.fog0, tower: S.tower, people: S.people, forgot: S.forgot, cover: S.cover + 0.2,
+        mutter: S.mutter, faster: S.faster, steps: [S.step1, S.step2, S.step3], burn: S.burn, chest: S.chest,
+        inner2: S.inner2, dizzy: S.dizzy, stop: S.gasp0, gasps: [254.85, 255.9, 256.95],
+        drop: S.drop + 0.25, land: 264.8, crouch: S.crouch + 0.9, fallSwap: S.fall + 0.2, fallHit: S.fall + 0.47,
+        drag: [270.3, 271.45, 272.6, 273.7], bellows: S.bellows, thudFall: S.thud + 0.45, thudHit: S.thudEnd - 0.3,
+        see: S.see, gray: S.gray, seeEnd: S.seeEnd, phlegm: S.phlegm,
+        gaspPose: S.gasp0 + 0.45, slide: 265.4,
+      };
+      const GROUND = 800; // feet line in world pixels
+      const KX = 760; // where he stands on screen while the street scrolls past
+      const KS = 440 / 1300; // every kohler pose at one scale
+
+      // ---------------------------------------------------------------- layer geometry
+      // Tiles: each one fades in over the end of the one before (`fade` px), so neither the
+      // façades (two different rows alternating) nor the road show a cut. The road tile was
+      // already closed on itself (tools/ground_loop.py), so it only needs a 2 px overlap.
+      const planes = [
+        { el: $("tower"), s: 0.5, top: -150, par: 0.12, fade: 160, per: 1 },
+        { el: $("mid"), s: 0.46, top: 196, par: 0.4, fade: 110, per: 2 },
+        { el: $("ground"), s: 0.6, top: 598, par: 1.0, fade: 2, per: 1 },
+      ];
+      planes.forEach((p) => {
+        let x = 0, period = 0;
+        p.el.querySelectorAll("img").forEach((im, i) => {
+          const m = MAN[im.dataset.k], w = Math.round(m.w * p.s), h = Math.round(m.h * p.s);
+          Object.assign(im.style, { width: w + "px", height: h + "px", left: x + "px" });
+          if (i > 0 && p.fade > 2) { im.classList.add(P + "-faded"); im.style.setProperty("--fade", p.fade + "px"); }
+          x += w - p.fade;
+          if (i < p.per) period += w - p.fade;
+        });
+        p.w = period;
+        p.el.style.top = p.top + "px";
+      });
+
+      // poses: [image key, anchor x as a share of width (feet / knee), mirrored]
+      const POSES = { walk: ["kohler-walk", 0.5, false], cover: ["kohler-cover", 0.5, false],
+        gasp: ["kohler-gasp", 0.5, false], limp: ["kohler-limp", 0.5, false],
+        kneel: ["kohler-kneel-empty", 0.36, false], down: ["kohler-down", 0.5, true] };
+      function layoutPoses(root) {
+        const out = {};
+        root.querySelectorAll(".P-pose").forEach((el) => {
+          const [key, ax, flip] = POSES[el.dataset.pose], m = MAN[key];
+          const w = m.w * KS, h = m.h * KS, foot = (m.h - (m.padBottom || 0)) * KS;
+          el.style.width = w + "px";
+          out[el.dataset.pose] = { el, w, h, ox: -w * (flip ? 1 - ax : ax), oy: -foot, flip };
+        });
+        return out;
+      }
+      const poseK = layoutPoses($("k")), poseG = layoutPoses($("kg"));
+
+      // ---------------------------------------------------------------- fog textures, made once
+      const rng = (function (a) { return function () { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; })(263);
+      function fogTexture(cv, n, yLo, yHi, rLo, rHi) {
+        const g = cv.getContext("2d"), W = 960, cols = [[185, 168, 106], [150, 138, 92], [96, 90, 70], [58, 56, 48], [200, 186, 128]];
+        g.filter = "blur(18px)";
+        for (let i = 0; i < n; i++) {
+          const x = rng() * W, y = yLo + rng() * (yHi - yLo), r = rLo + rng() * (rHi - rLo), c = cols[Math.floor(rng() * cols.length)];
+          const a = 0.1 + rng() * 0.22;
+          for (const off of [-W, 0, W, 2 * W]) {
+            const gr = g.createRadialGradient(x + off, y, 0, x + off, y, r);
+            gr.addColorStop(0, `rgba(${c[0]},${c[1]},${c[2]},${a})`); gr.addColorStop(1, `rgba(${c[0]},${c[1]},${c[2]},0)`);
+            g.fillStyle = gr; g.beginPath(); g.ellipse(x + off, y, r * 1.6, r, 0, 0, 6.283); g.fill();
+          }
+        }
+      }
+      fogTexture($("fog1"), 70, 60, 380, 50, 150);
+      fogTexture($("fog2"), 80, 160, 460, 60, 170);
+      fogTexture($("fog3"), 60, 250, 540, 70, 190);
+      const fogs = [{ el: $("fog1"), par: 0.25, drift: 9, w: 0.9 }, { el: $("fog2"), par: 0.6, drift: 16, w: 1.0 },
+        { el: $("fog3"), par: 1.2, drift: 26, w: 0.75 }];
+
+      // ---------------------------------------------------------------- the walk
+      const RATE = [[T.enter, 2.0], [T.inner1, 2.0], [T.inner1 + 0.8, 2.3], [T.inner1End, 2.3], [T.inner1End + 1, 1.9],
+        [T.faster, 1.9], [T.faster + 0.8, 2.7], [T.inner2, 2.7], [T.dizzy - 2, 2.2], [T.stop - 1.5, 1.3], [T.stop, 0.5], [T.stop + 0.6, 0]];
+      const STRIDE = 92;
+      const ENTER_X = -280;
+      function rate(G) { return G < T.enter ? 0 : kf(G, RATE); }
+      // integrals sampled at 1/60 s from the start of the street, then looked up
+      const G0 = T.open, N = Math.ceil((300.2 - G0) * 60);
+      const PHASE = new Float64Array(N + 1), DIST = new Float64Array(N + 1);
+      for (let i = 1; i <= N; i++) {
+        const g = G0 + i / 60, r = rate(g), sOn = kf(g, [[T.scroll0 - 0.4, 0], [T.scroll0 + 0.4, 1]]);
+        PHASE[i] = PHASE[i - 1] + r / 60; DIST[i] = DIST[i - 1] + (r * STRIDE * sOn) / 60;
+      }
+      function look(arr, G) { const x = clamp((G - G0) * 60, 0, N), i = Math.floor(x); return arr[i] + (arr[Math.min(i + 1, N)] - arr[i]) * (x - i); }
+
+      // ---------------------------------------------------------------- eyes in the alleys
+      const eyes = [];
+      const EYE_SPOTS = [[1120, 548], [1500, 520], [1950, 556], [2380, 532], [2850, 550], [3300, 526], [3720, 552]];
+      EYE_SPOTS.forEach((sp, i) => {
+        const pair = [];
+        const sh = document.createElement("div"); sh.className = "P-shade"; $("eyes").appendChild(sh);
+        for (let k = 0; k < 2; k++) {
+          const e = document.createElement("div"); e.className = "P-eye";
+          const pu = document.createElement("div"); pu.className = "P-pupil"; e.appendChild(pu);
+          $("eyes").appendChild(e); pair.push({ e, pu });
+        }
+        eyes.push({ pair, sh, x: sp[0], y: sp[1], gap: 22 + rng() * 8, seed: i });
+      });
+
+      // ---------------------------------------------------------------- passers-by in the fog
+      const passers = [0, 1, 2].map((i) => ({ el: $("ps" + i), g0: T.fog0 + 3.5 + i * 5.2, h: 380, w: MAN["passer-" + i].w * 0.38 }));
+      passers.forEach((p) => (p.el.style.width = p.w + "px"));
+
+      // ---------------------------------------------------------------- props
+      $("bag").style.width = MAN["bag"].w * 0.27 + "px";
+      const BAG = { w: MAN["bag"].w * 0.27, h: MAN["bag"].h * 0.27 };
+      $("other").style.width = $("otherd").style.width = MAN["other-down"].w * 0.36 + "px";
+      const OTH = { w: MAN["other-down"].w * 0.36, h: MAN["other-down"].h * 0.36, x: 300 };
+
+      // insert shots (absolute times). haze: [[seconds after the cut, fog over the picture], ...]
+      const INS = [
+        { k: "alley", g0: S.wolf - 0.6, g1: S.wolf + 2.4, z0: 1.0, z1: 1.08, haze: [[0, 0]] },
+        { k: "happy", g0: S.inner1 + 4.6, g1: S.inner1 + 13.4, z0: 1.0, z1: 1.07, dx: -30, haze: [[0, 0.05]] },
+        { k: "ham", g0: T.hamCut, g1: T.fog0, z0: 1.0, z1: 1.06, haze: [[0, 0]] },
+        { k: "tower", g0: S.tower - 0.6, g1: S.tower + 4.4, z0: 1.0, z1: 1.05, haze: [[0, 0.1], [2.5, 0.45, "sine.inOut"], [5, 0.75, "sine.inOut"]] },
+        { k: "boots", g0: S.step1 - 0.35, g1: S.step3 + 1.2, z0: 1.06, z1: 1.06, haze: [[0, 0.3]] },
+        { k: "fever", g0: S.burn - 0.3, g1: S.chest + 0.3, z0: 1.0, z1: 1.1, haze: [[0, 0.25], [3.5, 0.4]] },
+        { k: "facedown", g0: S.phlegm + 0.3, g1: S.bellows + 1.0, z0: 1.0, z1: 1.09, dx: 20, haze: [[0, 0.4], [9, 0.55]] },
+        { k: "otherface", g0: S.gray - 0.9, g1: 300.3, z0: 1.05, z1: 1.0, haze: [[0, 0.7], [0.9, 0.22], [1.9, 0.22], [2.6, 0.82]] },
+      ];
+      INS.forEach((s) => (s.el = $("ins-" + s.k)));
+      // foreground props: [element, position along the street, bottom on screen, height]
+      const FG_PERIOD = 5600;
+      const FG = [[0, 2150, 1150, 1260], [1, 3150, 1110, 330], [2, 4150, 1150, 1260], [3, 4950, 1110, 320], [4, 5800, 1110, 310]].map(([i, wx, bottom, h]) => {
+        const el = $("fg" + i), m = MAN[el.dataset.k];
+        el.style.width = (m.w * h) / m.h + "px";
+        return { el, wx, bottom, h };
+      });
+
+      function poseWeights(G) {
+        // [walk, cover, kneel, down]
+        // the bag leaves the picture of him the moment it leaves his arms
+        if (G < T.cover) return "walk";
+        if (G < T.gaspPose) return "cover";
+        if (G < T.drop) return "gasp";
+        if (G < T.crouch) return "limp";
+        if (G < T.fallSwap) return "kneel";
+        return "down";
+      }
+
+      // ================================================================= render(G)
+      function render(G) {
+        // ---------------- fog amount: the one parameter of the fourth scene
+        const fog = kf(G, [[T.open, 0.1], [T.fog0, 0.13], [T.tower + 2, 0.42, "sine.inOut"], [T.forgot, 0.6, "sine.inOut"],
+          [T.chest, 0.85, "sine.inOut"], [T.dizzy, 1.0, "sine.inOut"]]);
+
+        // ---------------- walking
+        const phase = look(PHASE, G), dist = look(DIST, G);
+        const kx = kf(G, [[T.enter, ENTER_X], [T.scroll0, KX]]);
+        const unsteady = kf(G, [[T.inner2, 0], [T.inner2 + 6, 0.6], [T.dizzy, 1, "sine.inOut"], [T.stop, 0.5]]);
+        const bobAmp = kf(G, [[T.inner1, 9], [T.inner1 + 1, 14], [T.inner1End, 14], [T.inner1End + 1, 9], [T.faster, 9], [T.faster + 1, 12]]);
+        const walking = G >= T.enter && rate(G) > 0.02;
+        const stepS = Math.sin(phase * Math.PI);
+        let bob = walking ? -Math.abs(stepS) * bobAmp * clamp(rate(G) / 1.2, 0, 1) : 0;
+        let rock = walking ? stepS * 1.4 : 0;
+        const sway = noise(G * 0.7, 3) * unsteady * 4;
+        // stumbles while he talks himself out of being ill
+        const stumble = Math.max(kf(G, [[240.6, 0], [240.75, 1, "power2.out"], [241.3, 0, "sine.out"]]),
+          kf(G, [[244.9, 0], [245.05, 1, "power2.out"], [245.7, 0, "sine.out"]]), kf(G, [[249.6, 0], [249.75, 1, "power2.out"], [250.4, 0]]));
+        bob += stumble * 16; rock += stumble * 6 + sway;
+        // the three gasps once he has stopped
+        const gasp = T.gasps.reduce((a, g) => Math.max(a, kf(G, [[g - 0.12, 0], [g + 0.08, 1, "power2.out"], [g + 0.7, 0, "sine.inOut"]])), 0);
+
+        // ---------------- poses: anticipation, a quick swap, overshoot, settle
+        const pose = poseWeights(G);
+        let prot = 0, py = 0, psx = 1, psy = 1;
+        const pre = (ts, a) => kf(G, [[ts - 0.35, 0], [ts - 0.04, a, "power2.in"], [ts, 0]]);
+        const post = (ts, a) => kf(G, [[ts, a], [ts + 0.18, -0.25 * a, "power3.out"], [ts + 0.5, 0, "sine.out"]]);
+        prot += -4 * pre(T.cover, 1) / 1 + 6 * post(T.cover, 1);
+        prot += 5 * pre(T.gaspPose, 1) + 5 * post(T.gaspPose, 1);
+        // arms going slack as the bag drops: a sag, then a small rebound
+        py += 10 * post(T.drop, 1); psy *= 1 + 0.02 * pre(T.drop, 1);
+        // crouch: dip first, then the knee drops with a small rebound
+        py += 20 * pre(T.crouch, 1) - 14 * post(T.crouch, 1);
+        psy *= 1 - 0.06 * pre(T.crouch, 1);
+        // the fall pivots forward on the knee, lands, bounces a touch
+        let fallRot = 0;
+        if (pose === "kneel") fallRot = kf(G, [[T.fallSwap - 0.42, 0], [T.fallSwap, 34, "power2.in"]]);
+        if (pose === "down") py += -10 * post(T.fallHit, 1) + kf(G, [[T.fallSwap, -40], [T.fallHit, 0, "power2.in"]]);
+        // gasps arch his back
+        prot += gasp * 4; psy *= 1 - gasp * 0.035;
+
+        const kxEff = kx + (pose === "down" ? -40 : 0);
+        const kyEff = GROUND + bob + py;
+        function placeRig(root, poses, ox, oy, alpha) {
+          set(root, { x: kxEff + ox, y: kyEff + oy, rotation: rock + prot, scaleY: psy, transformOrigin: "0px 0px", opacity: alpha });
+          for (const k in poses) {
+            const p = poses[k], on = k === pose;
+            set(p.el, { opacity: on ? 1 : 0, x: p.ox, y: p.oy, scaleX: p.flip ? -1 : 1,
+              rotation: k === "kneel" ? fallRot : 0, transformOrigin: (p.flip ? "58%" : "42%") + " 100%" });
+          }
+        }
+        placeRig($("k"), poseK, 0, 0, G >= T.enter - 0.1 ? 1 : 0);
+        const ghost = kf(G, [[T.dizzy - 1, 0], [T.dizzy + 4, 0.34, "sine.inOut"], [T.stop, 0.3], [T.phlegm, 0.32], [T.bellows, 0.42]]);
+        const gdx = noise(G * 0.35, 9) * 26 * (ghost > 0 ? 1 : 0), gdy = noise(G * 0.3, 11) * 8;
+        placeRig($("kg"), poseG, gdx, gdy, ghost);
+
+        // ---------------- camera: {zoom, focus world point, where it sits on screen}
+        let Z = 1, fx = 960, fy = 540, sx = 960, sy = 540;
+        const shot = (z, wx, wy, px, py2) => ({ z, wx, wy, px, py: py2 });
+        const keys = [
+          [T.open, shot(1.0, 960, 540, 960, 540)],
+          [T.inner1 - 0.2, shot(1.0, 960, 540, 960, 540)],
+          [T.inner1 + 2.2, shot(1.55, KX + 20, 600, 900, 470), "power2.inOut"],
+          [T.inner1End, shot(1.62, KX + 20, 600, 900, 470)],
+          [T.inner1End + 2.5, shot(1.4, KX + 60, 640, 920, 520), "power2.inOut"],
+          [T.fog0 - 0.01, shot(1.4, KX + 60, 640, 920, 520)],
+          [T.fog0, shot(1.0, 960, 540, 960, 540)],
+          [T.forgot, shot(1.0, 960, 540, 960, 540)],
+          [T.forgot + 3, shot(1.18, KX, 620, 900, 560), "sine.inOut"],
+          [T.mutter, shot(1.2, KX, 620, 900, 560)],
+          [T.mutter + 1.6, shot(1.42, KX, 610, 900, 520), "power2.inOut"],
+          [T.inner2, shot(1.45, KX, 610, 900, 520)],
+          [T.inner2 + 2.2, shot(1.8, KX + 10, 560, 900, 470), "power2.inOut"],
+          [T.stop, shot(1.75, KX + 10, 570, 900, 480)],
+          [T.drop - 0.3, shot(1.6, KX + 20, 640, 920, 520), "sine.inOut"],
+          [T.fallSwap - 0.3, shot(1.6, KX + 20, 640, 920, 520)],
+          [T.fallHit + 1.2, shot(1.6, KX + 60, GROUND - 40, 1000, 600), "power3.inOut"],
+          [T.see, shot(1.6, KX + 60, GROUND - 40, 1000, 600)],
+          [T.see + 4.5, shot(1.85, OTH.x + 120, GROUND - 40, 960, 600), "power2.inOut"],
+          [T.seeEnd, shot(1.9, OTH.x + 140, GROUND - 40, 960, 600)],
+        ];
+        let a = keys[0], b = keys[keys.length - 1], k = 1;
+        for (let i = 1; i < keys.length; i++) { if (G <= keys[i][0]) { a = keys[i - 1]; b = keys[i]; break; } a = keys[i]; b = keys[i]; }
+        if (a !== b) { const p = (G - a[0]) / (b[0] - a[0] || 1); k = b[2] ? gsap.parseEase(b[2])(clamp(p, 0, 1)) : clamp(p, 0, 1); }
+        const lerp = (u, v) => u + (v - u) * k;
+        Z = lerp(a[1].z, b[1].z); fx = lerp(a[1].wx, b[1].wx); fy = lerp(a[1].wy, b[1].wy); sx = lerp(a[1].px, b[1].px); sy = lerp(a[1].py, b[1].py);
+        // the three steps: a jolt each
+        T.steps.forEach((s, i) => { const j = kf(G, [[s - 0.02, 0], [s + 0.06, 1, "power4.out"], [s + 0.45, 0, "sine.out"]]); Z += j * 0.05 * (1 + i * 0.4); sy += j * 10; });
+        // impacts
+        let shx = 0, shy = 0;
+        [[T.land, 9, 10], [T.fallHit, 18, 7], [T.thudHit, 6, 9]].forEach(([t0, amp, dec], i) => { const s = J.shake(G, t0, amp, dec, 34, 3 + i); shx += s.x; shy += s.y; });
+        // swallowing in the ham close-up: dip and rebound
+        set($("world"), { x: sx - fx * Z + shx, y: sy - fy * Z + shy, scale: Z });
+
+        // ---------------- planes: parallax scroll, tiles wrap
+        planes.forEach((p, i) => {
+          // start one period in, so the first tile's own left edge is never on screen
+          const off = (dist * p.par) % p.w;
+          set(p.el, { x: -off - (p.fade > 2 ? p.fade : 0) });
+        });
+        set($("sky"), { x: -Math.min(dist * 0.01, 180) });
+
+        // ---------------- fog and atmospheric depth
+        fogs.forEach((f, i) => {
+          const x = -((dist * f.par + (G - T.open) * f.drift + i * 600) % 1920);
+          set(f.el, { x, opacity: Math.min(1, (0.25 + fog) * f.w * (i === 2 ? Math.max(0, fog - 0.1) * 1.3 * kf(G, [[T.stop, 1], [T.stop + 2, 0.6]]) : 1)) });
+        });
+        set($("haze-tower"), { opacity: Math.min(0.97, fog * 1.55) });
+        set($("haze-mid"), { opacity: Math.min(0.95, Math.max(0, fog - 0.12) * 1.25) });
+        set($("haze-near"), { opacity: Math.min(0.62, Math.max(0, fog - 0.55) * 1.3) * kf(G, [[T.stop, 1], [T.stop + 2, 0.6]]) });
+        // fog closing in from both sides near the end
+        const close = kf(G, [[T.phlegm, 0], [T.bellows + 1, 1, "sine.inOut"]]);
+        const part = kf(G, [[T.gray - 2.5, 0], [T.gray - 0.5, 1, "sine.inOut"], [T.gray + 1, 1], [T.seeEnd + 0.3, 0.3, "sine.inOut"]]);
+        set($("sideL"), { opacity: close * 0.85 * (1 - 0.6 * part), xPercent: close * 30 - part * 14 });
+        set($("sideR"), { opacity: close * 0.85, xPercent: -close * 30 });
+
+        // ---------------- eyes in the alleys
+        const eyeOn = kf(G, [[T.eyes0 - 0.5, 0], [T.eyes0 + 1, 1], [T.eyes1 - 1, 1], [T.eyes1 + 0.5, 0]]);
+        eyes.forEach((ey) => {
+          const ex = ey.x - dist * 0.4, near = clamp(1 - Math.abs(ex - (kx + 250)) / 700, 0, 1);
+          const blink = noise(G * 0.6, ey.seed + 40) > 0.75 ? 0.15 : 1;
+          const dir = clamp((kx - ex) / 260, -1, 1);
+          const wolfK = Math.max(kf(G, [[T.wolf - 0.2, 0], [T.wolf + 0.2, 1, "power3.out"], [T.wolf + 1.5, 1], [T.wolf + 2.0, 0]]),
+            kf(G, [[T.wolf2 - 0.2, 0], [T.wolf2 + 0.2, 1, "power3.out"], [T.wolf2 + 1.4, 1], [T.wolf2 + 1.9, 0]])) * (near > 0.55 ? 1 : 0);
+          set(ey.sh, { x: ex, y: ey.y, opacity: eyeOn * near * (1 - fog * 0.8) });
+          ey.pair.forEach((q, k2) => {
+            set(q.e, { x: ex + (k2 ? ey.gap : 0), y: ey.y, opacity: eyeOn * near * blink * (1 - fog * 0.8), scaleX: 1 + wolfK * 0.5, scaleY: 1 + wolfK * 0.25 });
+            set(q.pu, { x: dir * 3, scaleX: 1 - wolfK * 0.55, scaleY: 1 + wolfK * 0.4 });
+          });
+        });
+
+        // ---------------- passers-by: always grey ghosts, they pass and are gone
+        passers.forEach((p, i) => {
+          const dt = G - p.g0, x = 2050 - dt * 255, b2 = -Math.abs(Math.sin(dt * 3.6 + i)) * 7;
+          const vis = dt > 0 ? kf(x, [[-200, 0], [KX - 260, 0.55], [1700, 0.55], [2050, 0]]) : 0;
+          set(p.el, { x: x - p.w / 2, y: GROUND - 46 - p.h + b2, opacity: vis * (1 - 0.3 * fog) });
+        });
+
+        // ---------------- the bag: slip, hang, drop, squash, bounce, tip over; then dragged in
+        let bagOn = G >= T.drop;
+        let bx = kx + 48, by = GROUND - 175, brot = 0, bsx = 1, bsy = 1;
+        if (bagOn && G < T.fallHit) {
+          const fallP = kf(G, [[T.drop + 0.14, 0], [T.land, 1, "power2.in"]]);
+          by = GROUND - 175 + 175 * fallP;
+          bx += 32 * fallP + kf(G, [[T.land + 0.3, 0], [T.slide + 0.5, 70, "power2.out"]]);
+          const sq = kf(G, [[T.land, 0], [T.land + 0.04, 1], [T.land + 0.12, -0.4], [T.land + 0.22, 0]]);
+          bsy = 1 - 0.18 * sq; bsx = 1 + 0.12 * sq;
+          by -= kf(G, [[T.land + 0.08, 0], [T.land + 0.2, 16, "power2.out"], [T.land + 0.34, 0, "power2.in"]]);
+          brot = kf(G, [[T.land + 0.3, 0], [T.land + 0.6, 24, "power2.out"], [T.land + 0.75, 20]]);
+        }
+        if (G >= T.fallHit) {
+          // it lies where it slid, under his reaching hand; pulled in, a few short hard tugs
+          const pull = T.drag.reduce((acc, d) => acc + kf(G, [[d, 0], [d + 0.22, 1, "power3.out"]]), 0) / T.drag.length;
+          bx = kx + 150 + 30 * kf(G, [[T.fallHit, 0], [T.fallHit + 0.2, 1, "power2.out"]]) - 120 * pull; by = GROUND + 4;
+          brot = 20 - 12 * pull + noise(G * 6, 4) * 2 * (G < T.drag[3] + 0.3 ? 1 : 0);
+        }
+        set($("bag"), { opacity: bagOn ? 1 : 0, x: bx - BAG.w / 2, y: by - BAG.h, rotation: brot, scaleX: bsx, scaleY: bsy, transformOrigin: "50% 100%" });
+        for (let i = 0; i < 3; i++) {
+          const t0 = i === 2 ? T.fallHit : T.land, dt = G - t0 - i * 0.03;
+          const vis = dt > 0 && dt < 1.4 && (i < 2 || G >= T.fallHit);
+          set($("dust" + i), { opacity: vis ? (1 - dt / 1.4) * 0.8 : 0, x: (i === 2 ? kxEff + 160 : bx) + (i === 1 ? 30 : -30) * dt * (1 + i),
+            y: GROUND - 8 - dt * 22, scale: 0.6 + dt * 2.2 });
+        }
+
+        // ---------------- the other man going down in the fog, then seen
+        const fallo = kf(G, [[T.thudFall, 0], [T.thudHit, 1, "power2.in"]]);
+        const oOn = G >= T.thudFall - 0.6;
+        const reveal = kf(G, [[T.gray - 2.2, 0], [T.gray - 0.3, 1, "sine.inOut"], [T.gray + 0.9, 1], [T.seeEnd + 0.2, 0.15, "sine.inOut"]]);
+        set($("other"), { opacity: oOn ? 0.62 * kf(G, [[T.thudFall - 0.6, 0], [T.thudFall, 1]]) : 0, x: OTH.x - OTH.w / 2, y: GROUND + 6 - OTH.h,
+          rotation: -82 * (1 - fallo), transformOrigin: "88% 100%" });
+        set($("otherd"), { opacity: reveal * 0.9, x: OTH.x - OTH.w / 2, y: GROUND + 6 - OTH.h });
+
+        // ---------------- foreground props sliding past fastest
+        FG.forEach((f) => {
+          const sxp = ((((f.wx - dist * 1.45) % FG_PERIOD) + FG_PERIOD) % FG_PERIOD) - 500;
+          const fade = kf(G, [[T.open + 0.5, 0], [T.open + 2, 1], [T.stop, 1], [T.stop + 2, 0]]);
+          set(f.el, { x: sxp, y: f.bottom - f.h, opacity: fade * (1 - 0.55 * fog) });
+        });
+
+        // ---------------- insert shots: cut to a close-up or a different set-up, then back
+        let ins = null;
+        INS.forEach((s) => { const on = G >= s.g0 && G < s.g1; if (on) ins = s; set(s.el, { opacity: on ? 1 : 0 }); });
+        const hamOn = ins !== null; // any insert: hides the halo on the street
+        if (ins) {
+          const p = clamp((G - ins.g0) / (ins.g1 - ins.g0), 0, 1);
+          let z = ins.z0 + (ins.z1 - ins.z0) * gsap.parseEase("sine.inOut")(p), yy = 0, xx = (ins.dx || 0) * p;
+          if (ins.k === "ham") {
+            const sw = kf(G, [[T.swallow - 0.05, 0], [T.swallow + 0.12, 1, "power2.in"], [T.swallow + 0.45, -0.35, "power2.out"], [T.swallow + 0.8, 0, "sine.out"]]);
+            z -= sw * 0.012; yy += sw * 16;
+          }
+          if (ins.k === "boots") T.steps.forEach((s, i) => { const j = kf(G, [[s - 0.02, 0], [s + 0.06, 1, "power4.out"], [s + 0.4, 0, "sine.out"]]); yy += j * 22; z += j * 0.03; xx -= kf(G, [[s - 0.1, 0], [s + 0.25, 70, "power2.out"]]); });
+          const sh = ins.k === "boots" ? T.steps.reduce((a, s, i) => { const q = J.shake(G, s, 7, 9, 30, 20 + i); return { x: a.x + q.x, y: a.y + q.y }; }, { x: 0, y: 0 }) : { x: 0, y: 0 };
+          set(ins.el, { scale: z, x: xx + sh.x, y: yy + sh.y });
+          set($("ins-haze"), { opacity: kf(G, ins.haze.map(([dt, v]) => [ins.g0 + dt, v])) });
+          const eyeK = ins.k === "alley" ? kf(G, [[ins.g0 + 0.25, 0], [ins.g0 + 0.7, 1, "power2.out"], [ins.g1 - 0.3, 1], [ins.g1, 0]]) : 0;
+          const wolfK = kf(G, [[T.wolf + 0.15, 0], [T.wolf + 0.45, 1, "power3.out"], [ins.g1 - 0.6, 1], [ins.g1 - 0.2, 0.3]]);
+          set($("ins-eyes"), { opacity: eyeK, x: 960 + xx, y: 545, scale: 2.4 * z });
+          set($("ins-e0"), { opacity: 1, x: -18, y: 0, scaleX: 1 + wolfK * 0.6, scaleY: 1 + wolfK * 0.3 });
+          set($("ins-e1"), { opacity: 1, x: 18, y: 0, scaleX: 1 + wolfK * 0.6, scaleY: 1 + wolfK * 0.3 });
+          document.querySelectorAll("#" + P + "-ins-eyes .P-pupil".replace("P-", P + "-")).forEach((pu) => set(pu, { x: noise(G * 0.8, 6) * 2, scaleX: 1 - wolfK * 0.6, scaleY: 1 + wolfK * 0.5 }));
+          set($("ins-eshade"), { opacity: 1, x: 0, y: 0 });
+        } else {
+          set($("ins-haze"), { opacity: 0 });
+          set($("ins-eyes"), { opacity: 0 });
+        }
+
+        // ---------------- subjective layers: inner voice, vignette breathing, heat, ghosting, grey
+        const inner = Math.max(kf(G, [[T.inner1 - 0.3, 0], [T.inner1 + 1, 1], [T.inner1End, 1], [T.inner1End + 0.8, 0]]),
+          kf(G, [[T.inner2 - 0.3, 0], [T.inner2 + 1, 1], [S.inner2End, 1], [S.inner2End + 0.8, 0]]));
+        set($("warm"), { opacity: inner * 0.38 * (ins && ins.k === "ham" ? 0 : 1) });
+        const breath = G > T.chest ? 0.5 + 0.5 * Math.sin((G - T.chest) * (2 * Math.PI / 1.5)) : 0;
+        let bell = 0;
+        if (G > T.bellows) { const per = 1.7 + (G - T.bellows) * 0.03, ph = ((G - T.bellows) % (per * 3)) / per; bell = Math.pow(Math.abs(Math.sin(ph * Math.PI)), 3); }
+        const vigBase = kf(G, [[T.open, 1.25], [T.chest, 1.2], [T.chest + 2, 1.08], [T.stop, 1.0], [T.see, 0.98]]);
+        const vigScale = vigBase + inner * -0.06 - breath * 0.06 * (G < T.stop ? 1 : 0) - gasp * 0.14 - bell * 0.08;
+        set($("vig"), { scale: vigScale, opacity: ins && ins.k === "ham" ? 0.6 : 1 });
+        const heat = kf(G, [[T.burn - 0.5, 0], [T.burn + 1.5, 1], [T.stop, 1], [T.fallHit, 0.6]]);
+        const hb = G > T.burn ? Math.pow(0.5 + 0.5 * Math.sin((G - T.burn) * 2 * Math.PI * kf(G, [[T.burn, 1.6], [T.stop, 1.1]])), 2) : 0;
+        // the halo sits on his head, which the camera has moved
+        const headWX = kxEff + 30, headWY = kyEff - 380 * psy;
+        if (ins && ins.k === "fever") set($("halo"), { opacity: 0.5 + 0.45 * hb, x: 1010, y: 430, scale: 2.6 });
+        else set($("halo"), { opacity: hamOn ? 0 : heat * (0.45 + 0.5 * hb) * (pose === "walk" || pose === "cover" || pose === "gasp" ? 1 : 0), x: sx + (headWX - fx) * Z + shx, y: sy + (headWY - fy) * Z + shy, scale: Z });
+        set($("desat"), { opacity: kf(G, [[T.fog0, 0], [T.forgot, 0.25], [T.chest, 0.5], [T.dizzy, 0.75], [T.dizzy + 4, 0.9, "sine.inOut"]]) * (ins && (ins.k === "ham" || ins.k === "happy") ? 0 : 1) });
+
+        // ---------------- the street opens out of the bell's crack of light
+        const iris = kf(G, [[T.open, 0], [T.open + 1.4, 1, "power2.inOut"]]);
+        set($("irisT"), { opacity: iris >= 1 ? 0 : 1, y: -iris * 580 });
+        set($("irisB"), { opacity: iris >= 1 ? 0 : 1, y: iris * 580 });
+        set($("glow"), { opacity: kf(G, [[T.open, 1], [T.open + 1.2, 0.6], [T.open + 2.2, 0]]), scaleY: 1 + iris * 14 });
+        // hard cuts into and out of the close-up read as meant with a 3-frame dip
+        const dip = INS.reduce((a, s) => Math.max(a, kf(G, [[s.g0 - 0.1, 0], [s.g0 - 0.01, 0.4], [s.g0, 0]]), kf(G, [[s.g1 - 0.1, 0], [s.g1 - 0.01, 0.4], [s.g1, 0]])), 0);
+        set($("flash"), { opacity: dip });
+      }
+
+      const tl = gsap.timeline({ paused: true });
+      tl.to({}, { duration: D, ease: "none", onUpdate: function () { render(BASE + tl.time()); } }, 0);
+      render(BASE);
+      window.__timelines[P] = tl;
+    })();
+  </script>
+</template>

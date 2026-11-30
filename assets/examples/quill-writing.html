@@ -1,0 +1,240 @@
+<template>
+  <style>
+    @font-face { font-family: "S2Script"; src: local("Snell Roundhand"), local("SnellRoundhand"), local("Apple Chancery"); }
+    #root { position: absolute; inset: 0; overflow: hidden; background: #050505; }
+    #s2-cam { position: absolute; inset: 0; }
+    #s2-desk { position: absolute; left: -192px; top: -108px; width: 2304px; height: 1296px; }
+    #s2-paper { position: absolute; left: 330px; top: 196px; width: 1400px; height: 788px; box-shadow: 14px 18px 30px rgba(0,0,0,.55); }
+    #s2-candle { position: absolute; left: 30px; top: -90px; width: 560px; height: 560px; border-radius: 50%; mix-blend-mode: screen;
+      background: radial-gradient(circle, rgba(255, 214, 140, 0.55) 0%, rgba(240, 170, 80, 0.22) 35%, rgba(200, 120, 40, 0) 70%); }
+    #s2-warm { position: absolute; inset: 0; mix-blend-mode: soft-light; opacity: 0.5;
+      background: radial-gradient(ellipse at 18% 12%, rgba(255, 190, 110, 0.9), rgba(60, 30, 10, 0.9) 85%); }
+    .s2-ink { position: absolute; left: 0; top: 0; opacity: 0; }
+    #s2-ink { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+    #s2-ink path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .s2-dry { stroke: #2a2238; stroke-width: 3.2; opacity: 0.86; }
+    .s2-wet { stroke: #0d0a18; stroke-width: 4.2; }
+    #s2-pct { position: absolute; left: 60px; top: 420px; width: 1920px; text-align: center; font-family: "S2Script", "Playfair Display", serif;
+      font-style: italic; font-size: 300px; line-height: 340px; color: #1b1530; opacity: 0; }
+    .s2-splat { position: absolute; border-radius: 50%; background: #17112a; opacity: 0; }
+    #s2-tip { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+    #s2-pen { position: absolute; left: -17px; top: -298px; width: 330px; transform-origin: 17px 298px; }
+    #s2-pen img { display: block; width: 100%; }
+    #s2-dot { position: absolute; left: -60px; top: -60px; width: 120px; height: 120px; border-radius: 50%; background: #070508; opacity: 0; }
+    #s2-dark { position: absolute; inset: 0; background: #050505; }
+    #s2-crack { position: absolute; left: 160px; top: 520px; width: 1600px; height: 40px; border-radius: 50%; opacity: 0;
+      background: radial-gradient(ellipse at 50% 50%, rgba(244, 228, 160, 1) 0%, rgba(214, 190, 110, 0.75) 30%, rgba(185, 168, 106, 0) 70%); }
+  </style>
+  <div id="root" data-composition-id="s2-quill" data-width="1920" data-height="1080" data-layout-allow-overflow>
+    <div id="s2-cam">
+      <img id="s2-desk" src="assets/img/desk.png" alt="" />
+      <img id="s2-paper" src="assets/img/parchment.png" alt="" />
+      <svg id="s2-ink" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div id="s2-pct" data-layout-ignore></div>
+      <div id="s2-splats"></div>
+      <img class="s2-ink" id="s2-ink-0" src="assets/img/ink-0.png" alt="" />
+      <img class="s2-ink" id="s2-ink-1" src="assets/img/ink-1.png" alt="" />
+      <img class="s2-ink" id="s2-ink-2" src="assets/img/ink-2.png" alt="" />
+      <img class="s2-ink" id="s2-ink-3" src="assets/img/ink-3.png" alt="" />
+      <img class="s2-ink" id="s2-ink-4" src="assets/img/ink-4.png" alt="" />
+      <div id="s2-candle"></div>
+      <div id="s2-dotwrap" style="position:absolute;left:0;top:0"><div id="s2-dot"></div></div>
+      <div id="s2-tip"><div id="s2-pen"><img src="assets/img/quill.png" alt="" /></div></div>
+    </div>
+    <div id="s2-warm"></div>
+    <div id="s2-dark"></div>
+    <div id="s2-crack"></div>
+  </div>
+  <script>
+    (function () {
+      const SYNC = {"s1End": 62.1, "armsSlow0": 9.06, "armsSlow1": 24.76, "walk0": 29.55, "walk1": 38.68, "pus0": 49.11, "pus1": 52.94, "face0": 52.94, "quillIn": 62.1, "q1": [[68.0, 74.82], [74.82, 78.58], [78.58, 82.98], [82.98, 85.88], [85.88, 92.52], [92.52, 98.4]], "q2": [[98.4, 103.7], [103.7, 110.1]], "pct": 105.54, "pctEnd": 107.25, "hmm": 107.25, "precise": 110.1, "q2End": 110.1, "street": 123.84, "kohlerWalk": 127.26, "wolfLook": 133.58, "wolf": 137.44, "wolf2": 145.49, "inner1": 150.92, "inner1End": 171.0, "hamLook": 171.0, "swallowLine": 184.4, "fog0": 186.7, "tower": 193.48, "people": 199.94, "forgot": 203.96, "cover": 209.78, "mutter": 211.8, "faster": 215.74, "step1": 218.35, "step2": 219.49, "step3": 220.86, "burn": 224.76, "chest": 227.86, "inner2": 233.72, "inner2End": 246.86, "dizzy": 246.98, "gasp0": 252.64, "gasp1": 257.8, "hear": 257.8, "drop": 263.68, "dropEnd": 265.24, "crouch": 265.24, "fall": 268.28, "drag": 269.44, "dragEnd": 274.4, "phlegm": 274.4, "bellows": 283.54, "thud": 285.74, "thudEnd": 287.42, "see": 287.42, "gray": 298.12, "seeEnd": 299.64, "q1c": [[[68.0, 68.02], [68.0, 68.02], [68.02, 68.5], [68.5, 68.98], [68.98, 69.58], [68.98, 69.58], [69.76, 70.15], [70.15, 70.54], [70.54, 70.81], [70.81, 71.26], [71.3, 71.53], [71.53, 71.8], [71.8, 72.07], [72.07, 72.34], [72.34, 72.61], [72.61, 72.88], [72.88, 73.48], [72.88, 73.48], [73.63, 73.7], [73.7, 73.98], [73.98, 74.24], [74.24, 74.51], [74.51, 74.82]], [[74.82, 75.13], [75.13, 75.58], [75.58, 75.75], [75.75, 76.08], [76.08, 76.36], [76.36, 76.67], [76.67, 76.97], [76.97, 77.3], [77.3, 77.5], [77.5, 77.72], [77.72, 77.93], [77.93, 78.14], [78.14, 78.45], [78.45, 78.58]], [[78.58, 78.86], [78.86, 79.33], [79.33, 79.42], [79.42, 79.7], [79.7, 79.98], [79.98, 80.26], [80.26, 80.53], [80.53, 80.86], [80.86, 81.46], [81.56, 81.62], [81.62, 81.96], [81.96, 82.26], [82.26, 82.6], [82.6, 82.98]], [[82.98, 83.2], [83.2, 83.41], [83.41, 83.73], [83.73, 83.84], [83.84, 84.08], [84.08, 84.27], [84.27, 84.49], [84.49, 84.71], [84.71, 84.93], [84.93, 85.15], [85.15, 85.37], [85.37, 85.58], [85.58, 85.88]], [[85.88, 86.13], [86.13, 86.54], [86.54, 86.64], [86.64, 86.99], [86.99, 87.16], [87.16, 87.42], [87.42, 87.68], [87.68, 88.28], [87.68, 88.28], [88.35, 88.88], [88.88, 89.06], [89.06, 89.41], [89.41, 89.66], [89.66, 90.0], [90.0, 90.34], [90.34, 90.94], [90.34, 90.94], [91.06, 91.25], [91.25, 91.45], [91.45, 91.7], [91.7, 91.93], [91.93, 92.06], [92.06, 92.26], [92.26, 92.52]], [[92.52, 92.8], [92.8, 93.27], [93.27, 93.36], [93.36, 93.64], [93.64, 94.21], [93.64, 94.21], [94.21, 94.54], [94.54, 94.82], [94.82, 95.29], [95.29, 95.38], [95.38, 95.66], [95.66, 95.94], [95.94, 96.26], [96.26, 96.56], [96.56, 96.86], [96.86, 97.16], [97.16, 97.45], [97.45, 97.76], [97.76, 98.17], [98.17, 98.4]]], "q2c": [[[98.4, 98.72], [98.72, 99.16], [99.16, 99.69], [99.16, 99.69], [99.69, 100.01], [100.01, 100.36], [100.36, 100.59], [100.59, 101.05], [101.05, 101.12], [101.12, 101.27], [101.27, 101.5], [101.5, 101.76], [101.76, 101.94], [101.94, 102.12], [102.12, 102.3], [102.3, 102.48], [102.48, 102.67], [102.67, 102.87], [102.87, 103.07], [103.07, 103.26], [103.26, 103.47], [103.47, 103.7]], [[103.7, 104.07], [104.07, 104.46], [104.46, 104.8], [104.8, 105.17], [105.17, 105.54], [105.54, 106.11], [106.11, 106.68], [106.68, 107.25], [107.25, 107.46], [107.46, 108.06], [107.46, 108.06], [108.22, 108.45], [108.45, 108.78], [108.78, 109.38], [108.78, 109.38], [109.44, 109.77], [109.77, 110.1]]]};  // generated by tools/align.py
+      const PCT = "55%";  // generated by tools/align.py
+      const BASE = 62.1;
+      const D = 53.9;
+      const J = window.JG;
+      const set = gsap.set;
+      const $ = (s) => document.querySelector(s);
+      const L = (v) => v - BASE; // absolute -> local
+      const NS = "http://www.w3.org/2000/svg";
+
+      // the eight written lines, one per caption screen of 0-08, bound to its characters
+      const screens = SYNC.q1c.concat(SYNC.q2c).map((cs) => cs.map((c) => [L(c[0]), L(c[1])]));
+      const PCT_T = L(SYNC.pct), HMM = L(SYNC.hmm), END = L(SYNC.q2End);
+      // the last line stops where the number is spoken: the pen goes to stamp and underline it
+      const lastLine = screens.length - 1;
+      screens[lastLine] = screens[lastLine].filter((c) => c[0] < PCT_T);
+
+      // ---- seeded cursive-looking scribble, not letters ----
+      const rng = (function (a) { return function () { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; })(808);
+      function scribble(x0, y0, width) {
+        let x = x0, y = y0, d = "M" + x.toFixed(1) + " " + y.toFixed(1);
+        while (x < x0 + width) {
+          const w = 16 + rng() * 20, h = 10 + rng() * 18 + (rng() < 0.12 ? 26 : 0), loop = rng() < 0.45;
+          const nx = x + w, ny = y0 + (rng() - 0.5) * 5;
+          if (loop) d += ` C${(x + w * 1.15).toFixed(1)} ${(y - h * 1.25).toFixed(1)} ${(x - w * 0.25).toFixed(1)} ${(y - h * 0.9).toFixed(1)} ${nx.toFixed(1)} ${ny.toFixed(1)}`;
+          else d += ` C${(x + w * 0.15).toFixed(1)} ${(y - h).toFixed(1)} ${(x + w * 0.85).toFixed(1)} ${(y - h).toFixed(1)} ${nx.toFixed(1)} ${ny.toFixed(1)}`;
+          if (rng() < 0.08) { x = nx + 14 + rng() * 10; d += ` M${x.toFixed(1)} ${ny.toFixed(1)}`; } else x = nx;
+          y = ny;
+        }
+        return d;
+      }
+      function mkPath(d, cls) {
+        const p = document.createElementNS(NS, "path");
+        p.setAttribute("d", d); p.setAttribute("class", cls);
+        $("#s2-ink").appendChild(p);
+        return p;
+      }
+      // sample a path once, look it up per frame
+      function sampled(p, n) {
+        const len = p.getTotalLength(), pts = [];
+        for (let i = 0; i <= n; i++) { const q = p.getPointAtLength((len * i) / n); pts.push([q.x, q.y]); }
+        return { len, pts, at(f) { const x = J.clamp(f, 0, 1) * n, i = Math.floor(x), k = x - i, a = pts[i], b = pts[Math.min(i + 1, n)];
+          return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; } };
+      }
+      const X0 = 430, Y0 = 300, DY = 64;
+      const lines = screens.map((cs, i) => {
+        const width = Math.min(1040, 44 * cs.length);
+        const d = scribble(X0 + (i === 0 ? 40 : 0), Y0 + i * DY, width);
+        const dry = mkPath(d, "s2-dry"), wet = mkPath(d, "s2-wet");
+        const s = sampled(dry, 240);
+        dry.style.strokeDasharray = s.len + " " + s.len;
+        return { cs, dry, wet, s, t0: cs[0][0], t1: cs[cs.length - 1][1] };
+      });
+      const UY = 740;
+      const under = mkPath(`M830 ${UY} C960 ${UY + 14} 1120 ${UY + 6} 1260 ${UY - 10}`, "s2-dry");
+      under.style.strokeWidth = 6;
+      const us = sampled(under, 60);
+      under.style.strokeDasharray = us.len + " " + us.len;
+      const U0 = HMM + 0.85, U1 = END - 0.15;
+
+      $("#s2-pct").textContent = PCT;
+      const splats = [];
+      for (let i = 0; i < 16; i++) {
+        const el = document.createElement("div");
+        el.className = "s2-splat";
+        const a = rng() * 6.283, r = 170 + rng() * 260, sz = 6 + rng() * 26;
+        Object.assign(el.style, { left: 1020 + Math.cos(a) * r * 1.35 - sz / 2 + "px", top: 590 + Math.sin(a) * r * 0.75 - sz / 2 + "px", width: sz + "px", height: sz * (0.7 + rng() * 0.5) + "px" });
+        $("#s2-splats").appendChild(el);
+        splats.push({ el, d: rng() * 0.06 });
+      }
+
+      const INKS = [[700, 520, 150, 20], [1360, 470, 120, -30], [1290, 720, 170, 70], [760, 760, 110, 140], [1050, 400, 90, -80]]
+        .map((v, i) => { const el = $("#s2-ink-" + i); el.style.width = v[2] + "px"; return { el, x: v[0], y: v[1], w: v[2], r: v[3] }; });
+
+      // how far through its characters a line is, and how far from any spoken character t is
+      function progress(cs, t) {
+        let done = 0, gap = 1e9;
+        for (const c of cs) {
+          done += J.clamp((t - c[0]) / Math.max(0.04, c[1] - c[0]), 0, 1);
+          gap = Math.min(gap, t < c[0] ? c[0] - t : t > c[1] ? t - c[1] : 0);
+        }
+        return { p: done / cs.length, gap };
+      }
+      const END_PT = lines[lastLine].s.at(1);
+      const DOT_T = END + 0.25;
+      const HOVER = [X0 + 20, Y0 - 40];
+
+      function render(t) {
+        // paper out of the dark, a slow drift of the camera, a jolt at the stamp
+        set("#s2-dark", { opacity: J.kf(t, [[0, 1], [1.6, 0, "sine.out"], [D - 4, 0], [D - 3.99, 0]]) });
+        const sh = J.shake(t, PCT_T, 9, 7, 30, 4);
+        // wide on the desk first, then in on the writing; back out a little for the stamp
+        const camZ = J.kf(t, [[0, 1.0], [4.5, 1.0], [10, 1.2, "power2.inOut"], [PCT_T - 0.4, 1.24], [PCT_T + 0.3, 1.12, "power3.out"], [D, 1.16]]);
+        set("#s2-cam", { scale: camZ, x: sh.x, y: sh.y, transformOrigin: "50% 48%" });
+        // the candle breathes; the room's warm light breathes with it
+        const fl = 0.75 + 0.18 * J.noise1(t * 3.1, 7) + 0.07 * J.noise1(t * 11, 8);
+        set("#s2-candle", { opacity: fl, scale: 0.95 + 0.08 * fl });
+        set("#s2-warm", { opacity: 0.38 + 0.14 * fl });
+        INKS.forEach((k, i) => {
+          const q = J.kf(t, [[PCT_T + 0.03 + i * 0.025, 0], [PCT_T + 0.16 + i * 0.025, 1, "power4.out"]]);
+          set(k.el, { opacity: q * 0.92, x: k.x - k.w / 2, y: k.y - k.w / 2, scale: 0.4 + 0.6 * q, rotation: k.r });
+        });
+
+        // ---- ink on the lines ----
+        let cur = -1;
+        lines.forEach((ln, i) => {
+          const pr = progress(ln.cs, t);
+          const len = ln.s.len * pr.p;
+          ln.dry.style.strokeDashoffset = ln.s.len - len;
+          const seg = 46;
+          ln.wet.style.strokeDasharray = `${Math.min(seg, len)} ${ln.s.len * 2}`;
+          ln.wet.style.strokeDashoffset = -(Math.max(0, len - seg));
+          ln.wet.style.opacity = pr.p > 0 && pr.gap < 1.2 ? 0.9 * (1 - J.clamp(pr.gap / 1.2, 0, 1)) : 0;
+          if (t >= ln.t0 - 0.35) cur = i;
+        });
+        under.style.strokeDashoffset = us.len * (1 - J.kf(t, [[U0, 0], [U1, 1, "power1.inOut"]]));
+
+        // ---- the quill: fly in, hover, write, lift between phrases ----
+        let x, y, lift = 0, rot = -8, wob = 0;
+        const fly = J.kf(t, [[0.6, 0], [4.4, 1, "power3.out"]]);
+        if (cur < 0) {
+          x = 1750 + (HOVER[0] - 1750) * fly + J.noise1(t * 0.8, 2) * 10;
+          y = -260 + (HOVER[1] + 260) * fly + Math.sin(t * 2.2) * 8 * fly;
+          rot = -30 + 22 * fly;
+          // a tap of the nib just before it starts
+          const tap = J.kf(t, [[L(67.1), 0], [L(67.3), 1, "power2.in"], [L(67.55), 0, "power2.out"]]);
+          y += tap * 36;
+        } else if (t < PCT_T || cur < lastLine) {
+          const ln = lines[cur], pr = progress(ln.cs, t);
+          let pt = ln.s.at(pr.p);
+          if (t < ln.t0 && cur > 0) {
+            // carried from the end of the previous line to the start of this one
+            const k = J.kf(t, [[ln.t0 - 0.35, 0], [ln.t0, 1, "power2.inOut"]]), a = lines[cur - 1].s.at(1), b = ln.s.at(0);
+            pt = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+            lift = Math.sin(Math.PI * k);
+          } else lift = J.clamp(pr.gap / 0.16, 0, 1);
+          x = pt[0]; y = pt[1];
+          wob = (1 - lift) * Math.sin(t * 38) * 5;
+        } else {
+          // the number: lift away, pretend to think on the drawn-out "嗯", underline it, then the full stop
+          const a = lines[lastLine].s.at(1);
+          const think = [1070, 650];
+          const k1 = J.kf(t, [[PCT_T, 0], [PCT_T + 0.7, 1, "power2.inOut"]]);
+          x = a[0] + (think[0] - a[0]) * k1; y = a[1] + (think[1] - a[1]) * k1 - Math.sin(Math.PI * k1) * 60;
+          lift = 1;
+          if (t >= HMM) {
+            rot += J.kf(t, [[HMM, 0], [HMM + 0.3, 22, "back.out(2)"], [U0 - 0.15, 18], [U0, 0, "power2.in"]]);
+            x += J.kf(t, [[HMM, 0], [U0 - 0.2, 0], [U0, 830 - think[0], "power2.inOut"]]);
+            y += J.kf(t, [[HMM, 0], [U0 - 0.2, 0], [U0, UY - think[1], "power2.inOut"]]);
+          }
+          if (t >= U0) {
+            const p = us.at(J.kf(t, [[U0, 0], [U1, 1, "power1.inOut"]]));
+            x = p[0]; y = p[1]; lift = 0; wob = Math.sin(t * 30) * 4;
+          }
+          if (t >= U1) {
+            const k = J.kf(t, [[U1, 0], [DOT_T - 0.08, 1, "power2.inOut"]]);
+            const u = us.at(1);
+            x = u[0] + (END_PT[0] + 30 - u[0]) * k; y = u[1] + (END_PT[1] - u[1]) * k;
+            lift = Math.sin(Math.PI * k) * 1.4 + J.kf(t, [[DOT_T - 0.3, 0], [DOT_T - 0.12, 1.2, "power2.out"], [DOT_T, 0, "power4.in"]]);
+          }
+        }
+        set("#s2-tip", { x, y: y - lift * 22 });
+        set("#s2-pen", { rotation: rot + wob, opacity: J.kf(t, [[DOT_T + 0.6, 1], [DOT_T + 1.2, 0]]) });
+
+        // ---- the stamped number and its splashes ----
+        const st = J.kf(t, [[PCT_T, 0], [PCT_T + 0.16, 1, "power4.out"]]);
+        set("#s2-pct", { opacity: t < PCT_T ? 0 : 1, scale: 2.3 - 1.3 * st, rotation: -7 });
+        splats.forEach((s, i) => {
+          const k = J.kf(t, [[PCT_T + 0.05 + s.d, 0], [PCT_T + 0.18 + s.d, 1, "power3.out"]]);
+          set(s.el, { opacity: k * 0.9, scale: 0.3 + 0.7 * k });
+        });
+
+        // ---- the full stop swallows the page ----
+        const dotX = END_PT[0] + 30, dotY = END_PT[1];
+        const grow = J.kf(t, [[DOT_T, 0.05], [DOT_T + 0.12, 0.22, "power4.out"], [DOT_T + 0.5, 0.26], [DOT_T + 2.6, 40, "power3.in"]]);
+        set("#s2-dotwrap", { x: dotX, y: dotY });
+        set("#s2-dot", { opacity: t >= DOT_T ? 1 : 0, scale: grow });
+
+        // the bell: a crack of pale yellow light in the black, handed to the street
+        const crack = J.kf(t, [[D - 1.15, 0], [D - 0.75, 1, "power3.out"], [D, 1]]);
+        set("#s2-crack", { opacity: crack, scaleX: 0.05 + 0.95 * crack, scaleY: 0.4 + 0.6 * J.kf(t, [[D - 0.75, 0], [D, 1]]) });
+      }
+
+      const tl = gsap.timeline({ paused: true });
+      tl.to({}, { duration: D, ease: "none", onUpdate: function () { render(tl.time()); } }, 0);
+      render(0);
+      window.__timelines["s2-quill"] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,567 @@
+<template>
+  <style>
+    @font-face { font-family: "S1Song"; src: local("Songti SC Bold"), local("STSongti-SC-Bold"), local("Songti SC"); font-weight: 700; }
+    @font-face { font-family: "S1Sans"; src: local("PingFang SC"), local("Hiragino Sans GB"), local("Heiti SC"); }
+    /* the cover: frame 0 is a complete picture (platforms take frames 0-5 as the thumbnail) */
+    #s1-cover { position: absolute; left: -96px; top: -54px; width: 2112px; height: 1188px; transform-origin: 50% 50%; }
+    #s1-title { position: absolute; left: 192px; top: 330px; width: 900px; color: #efe7d2; text-shadow: 0 2px 0 #000, 0 0 24px rgba(0,0,0,.9); }
+    #s1-title .t1 { font-family: "S1Song", serif; font-weight: 700; font-size: 120px; line-height: 132px; letter-spacing: 10px; }
+    #s1-title .t2 { margin-top: 10px; font-family: "S1Sans", sans-serif; font-size: 34px; line-height: 44px; letter-spacing: 4px; color: #d8c98e; }
+    #s1-title .t3 { margin-top: 8px; font-family: "S1Sans", sans-serif; font-size: 28px; line-height: 38px; letter-spacing: 2px; opacity: .85; }
+    .s1-mist { position: absolute; left: -20%; width: 140%; height: 260px; top: 500px; opacity: 0;
+      background: radial-gradient(ellipse at 50% 50%, rgba(200, 210, 224, 0.26), rgba(200, 210, 224, 0) 70%); }
+    #s1-water { position: absolute; left: -480px; bottom: -330px; width: 2880px; opacity: 0.92; }
+    #s1-wound { position: absolute; inset: 0; overflow: hidden; opacity: 0; }
+    #s1-wcam { position: absolute; inset: 0; transform-origin: 52% 48%; }
+    #s1-wcam img.bg { position: absolute; left: -192px; top: -108px; width: 2304px; height: 1296px; }
+    .s1-pusi { position: absolute; left: 0; top: 0; opacity: 0; }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #040407;
+    }
+    #s1-cam {
+      position: absolute;
+      inset: 0;
+    }
+    #s1-bg {
+      position: absolute;
+      left: -5%;
+      top: -5%;
+      width: 110%;
+      height: 110%;
+      object-fit: cover;
+    }
+    /* the chant: pale rings opening on the water */
+    .s1-ring {
+      position: absolute;
+      left: 50%;
+      top: 70%;
+      width: 1400px;
+      height: 230px;
+      margin-left: -700px;
+      margin-top: -115px;
+      border: 2px solid rgba(206, 214, 226, 0.5);
+      border-radius: 50%;
+      opacity: 0;
+    }
+    /* light falling from above during the chant */
+    .s1-curtain {
+      position: absolute;
+      top: -4%;
+      width: 180px;
+      height: 78%;
+      opacity: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(198, 210, 226, 0.3),
+        rgba(198, 210, 226, 0.06) 55%,
+        rgba(198, 210, 226, 0)
+      );
+    }
+    #s1-arms {
+      position: absolute;
+      inset: 0;
+    }
+    .s1-arm {
+      position: absolute;
+      bottom: 0;
+      transform-origin: 50% 100%;
+    }
+    .s1-arm img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .s1-arm.back {
+      opacity: 0.45;
+    }
+    #s1-figwrap {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+    }
+    #s1-fig {
+      position: absolute;
+      left: 50%;
+      bottom: 236px;
+      width: 536px;
+      margin-left: -268px;
+      transform-origin: 50% 100%;
+    }
+    #s1-fig img {
+      display: block;
+      width: 100%;
+    }
+    /* the far shape is the same cut-out flattened to ink */
+    #s1-sil {
+      position: absolute;
+      left: 50%;
+      bottom: 236px;
+      width: 526px;
+      margin-left: -263px;
+      transform-origin: 50% 100%;
+    }
+    #s1-sil img {
+      display: block;
+      width: 100%;
+    }
+    /* water rings under each footfall */
+    .s1-step {
+      position: absolute;
+      border: 2px solid rgba(188, 198, 212, 0.55);
+      border-radius: 50%;
+      opacity: 0;
+    }
+    /* the blisters on his shoulder */
+    .s1-pus {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle at 36% 32%, #e8dca0, #b49a4a 62%, #6d5b24);
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+    }
+    #s1-face {
+      position: absolute;
+      left: -6%;
+      top: -6%;
+      width: 112%;
+      height: 112%;
+      object-fit: cover;
+      opacity: 0;
+    }
+    #s1-flash {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 2600px;
+      height: 2600px;
+      margin-left: -1300px;
+      margin-top: -1300px;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle,
+        #ffffff 0%,
+        #eef2f6 26%,
+        rgba(214, 226, 238, 0.55) 48%,
+        rgba(214, 226, 238, 0) 70%
+      );
+    }
+    #s1-vig {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 52%, rgba(0, 0, 0, 0) 38%, rgba(0, 0, 0, 0.85) 100%);
+      opacity: 0.7;
+    }
+    #s1-black {
+      position: absolute;
+      inset: 0;
+      background: #000;
+      opacity: 0;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s1-void" data-width="1920" data-height="1080" data-layout-allow-overflow>
+    <div id="s1-cam">
+      <img id="s1-bg" src="assets/img/void-bg.png" alt="" />
+      <div class="s1-mist" id="s1-mist-0"></div>
+      <div class="s1-mist" id="s1-mist-1" style="top: 590px"></div>
+
+      <div class="s1-ring" id="s1-ring-0"></div>
+      <div class="s1-ring" id="s1-ring-1"></div>
+      <div class="s1-ring" id="s1-ring-2"></div>
+      <div class="s1-ring" id="s1-ring-3"></div>
+
+      <div class="s1-curtain" id="s1-cur-0" style="left: 180px"></div>
+      <div class="s1-curtain" id="s1-cur-1" style="left: 700px"></div>
+      <div class="s1-curtain" id="s1-cur-2" style="left: 1180px"></div>
+      <div class="s1-curtain" id="s1-cur-3" style="left: 1600px"></div>
+
+      <div class="s1-step" id="s1-step-0"></div>
+      <div class="s1-step" id="s1-step-1"></div>
+      <div class="s1-step" id="s1-step-2"></div>
+      <div class="s1-step" id="s1-step-3"></div>
+      <div class="s1-step" id="s1-step-4"></div>
+      <div class="s1-step" id="s1-step-5"></div>
+
+      <div id="s1-arms">
+        <div class="s1-arm back" id="s1-armb-0"><img src="assets/img/arms-b-0.png" alt="" /></div>
+        <div class="s1-arm back" id="s1-armb-1"><img src="assets/img/arms-b-1.png" alt="" /></div>
+        <div class="s1-arm back" id="s1-armb-2"><img src="assets/img/arms-b-2.png" alt="" /></div>
+        <div class="s1-arm back" id="s1-armb-3"><img src="assets/img/arms-b-3.png" alt="" /></div>
+        <div class="s1-arm back" id="s1-armb-4"><img src="assets/img/arms-b-4.png" alt="" /></div>
+        <div class="s1-arm" id="s1-arma-0"><img src="assets/img/arms-a-0.png" alt="" /></div>
+        <div class="s1-arm" id="s1-arma-1"><img src="assets/img/arms-a-1.png" alt="" /></div>
+        <div class="s1-arm" id="s1-arma-2"><img src="assets/img/arms-a-2.png" alt="" /></div>
+        <div class="s1-arm" id="s1-arma-3"><img src="assets/img/arms-a-3.png" alt="" /></div>
+        <div class="s1-arm" id="s1-arma-4"><img src="assets/img/arms-a-4.png" alt="" /></div>
+        <div class="s1-arm" id="s1-arma-5"><img src="assets/img/arms-a-5.png" alt="" /></div>
+      </div>
+      <img id="s1-water" src="assets/img/water-fg.png" alt="" />
+
+      <div id="s1-figwrap">
+        <div id="s1-sil"><img src="assets/img/ince-sil.png" alt="" /></div>
+        <div id="s1-fig">
+          <img src="assets/img/ince.png" alt="" />
+          <div class="s1-pus" id="s1-pus-0"></div>
+          <div class="s1-pus" id="s1-pus-1"></div>
+          <div class="s1-pus" id="s1-pus-2"></div>
+          <div class="s1-pus" id="s1-pus-3"></div>
+          <div class="s1-pus" id="s1-pus-4"></div>
+          <div class="s1-pus" id="s1-pus-5"></div>
+          <div class="s1-pus" id="s1-pus-6"></div>
+          <div class="s1-pus" id="s1-pus-7"></div>
+        </div>
+      </div>
+
+    </div>
+    <div id="s1-wound"><div id="s1-wcam">
+      <img class="bg" src="assets/img/ince-wound.png" alt="" />
+      <img class="s1-pusi" id="s1-pusi-0" src="assets/img/pus-1.png" alt="" />
+      <img class="s1-pusi" id="s1-pusi-1" src="assets/img/pus-3.png" alt="" />
+      <img class="s1-pusi" id="s1-pusi-2" src="assets/img/pus-0.png" alt="" />
+      <img class="s1-pusi" id="s1-pusi-3" src="assets/img/pus-5.png" alt="" />
+      <img class="s1-pusi" id="s1-pusi-4" src="assets/img/pus-2.png" alt="" />
+      <img class="s1-pusi" id="s1-pusi-5" src="assets/img/pus-4.png" alt="" />
+      <img class="s1-pusi" id="s1-pusi-6" src="assets/img/pus-1.png" alt="" />
+      <img class="s1-pusi" id="s1-pusi-7" src="assets/img/pus-3.png" alt="" />
+    </div></div>
+    <img id="s1-face" src="assets/img/ince-face.png" alt="" />
+    <div id="s1-vig"></div>
+    <img id="s1-cover" src="assets/img/cover.png" alt="" />
+    <div id="s1-title"><div class="t1">秸秆们</div><div class="t2">第 1 段 · 多人广播剧</div><div class="t3">SeedAudio 1.5 · 一次生成 · 5:00</div></div>
+    <div id="s1-flash"></div>
+    <div id="s1-black"></div>
+  </div>
+
+  <script>
+    (function () {
+      const SYNC = {"s1End": 62.1, "armsSlow0": 9.06, "armsSlow1": 24.76, "walk0": 29.55, "walk1": 38.68, "pus0": 49.11, "pus1": 52.94, "face0": 52.94, "quillIn": 62.1, "q1": [[68.0, 74.82], [74.82, 78.58], [78.58, 82.98], [82.98, 85.88], [85.88, 92.52], [92.52, 98.4]], "q2": [[98.4, 103.7], [103.7, 110.1]], "pct": 105.54, "pctEnd": 107.25, "hmm": 107.25, "precise": 110.1, "q2End": 110.1, "street": 123.84, "kohlerWalk": 127.26, "wolfLook": 133.58, "wolf": 137.44, "wolf2": 145.49, "inner1": 150.92, "inner1End": 171.0, "hamLook": 171.0, "swallowLine": 184.4, "fog0": 186.7, "tower": 193.48, "people": 199.94, "forgot": 203.96, "cover": 209.78, "mutter": 211.8, "faster": 215.74, "step1": 218.35, "step2": 219.49, "step3": 220.86, "burn": 224.76, "chest": 227.86, "inner2": 233.72, "inner2End": 246.86, "dizzy": 246.98, "gasp0": 252.64, "gasp1": 257.8, "hear": 257.8, "drop": 263.68, "dropEnd": 265.24, "crouch": 265.24, "fall": 268.28, "drag": 269.44, "dragEnd": 274.4, "phlegm": 274.4, "bellows": 283.54, "thud": 285.74, "thudEnd": 287.42, "see": 287.42, "gray": 298.12, "seeEnd": 299.64, "q1c": [[[68.0, 68.02], [68.0, 68.02], [68.02, 68.5], [68.5, 68.98], [68.98, 69.58], [68.98, 69.58], [69.76, 70.15], [70.15, 70.54], [70.54, 70.81], [70.81, 71.26], [71.3, 71.53], [71.53, 71.8], [71.8, 72.07], [72.07, 72.34], [72.34, 72.61], [72.61, 72.88], [72.88, 73.48], [72.88, 73.48], [73.63, 73.7], [73.7, 73.98], [73.98, 74.24], [74.24, 74.51], [74.51, 74.82]], [[74.82, 75.13], [75.13, 75.58], [75.58, 75.75], [75.75, 76.08], [76.08, 76.36], [76.36, 76.67], [76.67, 76.97], [76.97, 77.3], [77.3, 77.5], [77.5, 77.72], [77.72, 77.93], [77.93, 78.14], [78.14, 78.45], [78.45, 78.58]], [[78.58, 78.86], [78.86, 79.33], [79.33, 79.42], [79.42, 79.7], [79.7, 79.98], [79.98, 80.26], [80.26, 80.53], [80.53, 80.86], [80.86, 81.46], [81.56, 81.62], [81.62, 81.96], [81.96, 82.26], [82.26, 82.6], [82.6, 82.98]], [[82.98, 83.2], [83.2, 83.41], [83.41, 83.73], [83.73, 83.84], [83.84, 84.08], [84.08, 84.27], [84.27, 84.49], [84.49, 84.71], [84.71, 84.93], [84.93, 85.15], [85.15, 85.37], [85.37, 85.58], [85.58, 85.88]], [[85.88, 86.13], [86.13, 86.54], [86.54, 86.64], [86.64, 86.99], [86.99, 87.16], [87.16, 87.42], [87.42, 87.68], [87.68, 88.28], [87.68, 88.28], [88.35, 88.88], [88.88, 89.06], [89.06, 89.41], [89.41, 89.66], [89.66, 90.0], [90.0, 90.34], [90.34, 90.94], [90.34, 90.94], [91.06, 91.25], [91.25, 91.45], [91.45, 91.7], [91.7, 91.93], [91.93, 92.06], [92.06, 92.26], [92.26, 92.52]], [[92.52, 92.8], [92.8, 93.27], [93.27, 93.36], [93.36, 93.64], [93.64, 94.21], [93.64, 94.21], [94.21, 94.54], [94.54, 94.82], [94.82, 95.29], [95.29, 95.38], [95.38, 95.66], [95.66, 95.94], [95.94, 96.26], [96.26, 96.56], [96.56, 96.86], [96.86, 97.16], [97.16, 97.45], [97.45, 97.76], [97.76, 98.17], [98.17, 98.4]]], "q2c": [[[98.4, 98.72], [98.72, 99.16], [99.16, 99.69], [99.16, 99.69], [99.69, 100.01], [100.01, 100.36], [100.36, 100.59], [100.59, 101.05], [101.05, 101.12], [101.12, 101.27], [101.27, 101.5], [101.5, 101.76], [101.76, 101.94], [101.94, 102.12], [102.12, 102.3], [102.3, 102.48], [102.48, 102.67], [102.67, 102.87], [102.87, 103.07], [103.07, 103.26], [103.26, 103.47], [103.47, 103.7]], [[103.7, 104.07], [104.07, 104.46], [104.46, 104.8], [104.8, 105.17], [105.17, 105.54], [105.54, 106.11], [106.11, 106.68], [106.68, 107.25], [107.25, 107.46], [107.46, 108.06], [107.46, 108.06], [108.22, 108.45], [108.45, 108.78], [108.78, 109.38], [108.78, 109.38], [109.44, 109.77], [109.77, 110.1]]]};  // generated by tools/align.py
+      const BASE = 0; // this scene's host start, so SYNC (absolute) maps to local time
+      const D = 62.1;
+      const J = window.JG;
+      const set = gsap.set;
+      const $ = (s) => document.querySelector(s);
+      const A = (k, d) => (SYNC[k] === undefined ? d : SYNC[k] - BASE);
+
+      // beats, from the aligned script
+      const CHANT = A("armsSlow0", 9.06); // the chant comes in with this line
+      const SLOW0 = CHANT + 9; // the clawing starts to let go
+      const SLOW1 = A("armsSlow1", 24.76); // "…变得缓慢"
+      const WALK0 = A("walk0", 29.55);
+      const WALK1 = A("walk1", 38.68);
+      const PUS0 = A("pus0", 49.11);
+      const PUS1 = A("pus1", 52.94);
+      const FACE = A("face0", 52.94);
+      const WCUT = 43.2; // "左肩衣物破烂…" : cut to the wound
+      // blisters on the wound close-up: [x, y, height] in frame pixels, one after another
+      const PUSI = [[985, 470, 120], [1060, 560, 90], [930, 600, 150], [1110, 455, 70], [1015, 660, 110], [880, 500, 80], [1090, 650, 130], [960, 540, 95]]
+        .map((b, i) => ({ el: $("#s1-pusi-" + i), x: b[0], y: b[1], h: b[2], t0: 48.7 + i * 0.52 }));
+      PUSI.forEach((b) => (b.el.style.height = b.h + "px"));
+      const ARMS0 = 15.2; // the arms surface as the narration reaches them
+      const S = 0.47; // puppet scale at the end of the walk (feet 844, head ~215)
+      // the wound on his left shoulder, in ince.png pixels, and the camera that frames it
+      const WOUND = [366, 281];
+      const ZW = 2.6;
+      const wx = 960 + (WOUND[0] - 268) * S, wy = 844 - (1338 - WOUND[1]) * S;
+      const CAMX = 960 - (960 + (wx - 960) * ZW), CAMY = 455 - (626 + (wy - 626) * ZW);
+
+      // ---- arms: six in front, five behind, each on its own beat ----
+      const arms = [];
+      const partsA = [
+        [0.03, 292, 468],
+        [0.19, 260, 483],
+        [0.37, 244, 448],
+        [0.53, 195, 453],
+        [0.67, 218, 461],
+        [0.83, 374, 442],
+      ];
+      const partsB = [
+        [0.1, 283, 587],
+        [0.3, 280, 587],
+        [0.48, 298, 586],
+        [0.66, 290, 578],
+        [0.86, 307, 591],
+      ];
+      function addArms(list, prefix, scale, baseBottom, depth) {
+        list.forEach(function (p, i) {
+          const el = $("#" + prefix + "-" + i);
+          const w = p[1] * scale;
+          el.style.width = w + "px";
+          el.style.left = (p[0] * 1920 - w / 2 + (depth ? 40 : 0)) + "px";
+          arms.push({
+            el: el,
+            amp: 7 + J.rnd(i, depth ? 3 : 1) * 9, // degrees
+            freq: 1.5 + J.rnd(i + 20, depth ? 3 : 1) * 1.6, // claws per second
+            phi: J.rnd(i + 40, depth ? 3 : 1) * 6.28,
+            rise: baseBottom,
+            seed: i + (depth ? 30 : 0),
+            depth: depth,
+          });
+        });
+      }
+      addArms(partsB, "s1-armb", 0.78, -40, 1);
+      addArms(partsA, "s1-arma", 1.0, -70, 0);
+
+      // The clawing rate falls to a quarter, so the swing is driven by the
+      // integral of the rate and never jumps at the change.
+      const RATE = [
+        [0, 1],
+        [SLOW0, 1],
+        [SLOW1, 0.25, "sine.inOut"],
+        [D, 0.18],
+      ];
+      function rateAt(t) {
+        return J.kf(t, RATE);
+      }
+      // sample the integral once, then look it up per frame
+      const STEPS = Math.ceil(D * 30);
+      const PH = new Float64Array(STEPS + 1);
+      for (let i = 1; i <= STEPS; i++) {
+        const t = (i / 30);
+        PH[i] = PH[i - 1] + rateAt(t) / 30;
+      }
+      function phaseAt(t) {
+        const x = J.clamp(t * 30, 0, STEPS);
+        const i = Math.floor(x);
+        const f = x - i;
+        return PH[i] + (PH[Math.min(i + 1, STEPS)] - PH[i]) * f;
+      }
+
+      // ---- the six footfalls as he wades in ----
+      const STEPN = 6;
+      const stepT = [];
+      for (let i = 0; i < STEPN; i++) stepT.push(WALK0 + ((WALK1 - WALK0) * (i + 0.5)) / STEPN);
+
+      // pus blisters: each swells then bursts, one after another
+      const PUSN = 8;
+      const pus = [];
+      for (let i = 0; i < PUSN; i++) {
+        pus.push({
+          t0: PUS0 + ((PUS1 - PUS0 - 0.7) * i) / (PUSN - 1),
+          x: 300 + J.rnd(i, 5) * 120,
+          y: 232 + J.rnd(i + 9, 5) * 120,
+          r: 11 + J.rnd(i + 17, 5) * 13,
+        });
+      }
+
+      function render(t) {
+        // --- the opening light, sucked into the middle and out ---
+        const flash = J.kf(t, [
+          [0, 0],
+          [0.45, 0],
+          [0.86, 1, "power2.in"],
+          [1.2, 0.95, "sine.in"],
+          [2.9, 0, "power3.in"],
+        ]);
+        set("#s1-flash", { opacity: flash, scale: 0.06 + 0.94 * Math.pow(flash, 0.55) });
+        // the cover holds for the first half second, then the light swallows it
+        const cov = J.kf(t, [[0, 1], [0.5, 1], [0.86, 0, "power2.in"]]);
+        set("#s1-cover", { opacity: cov, scale: 1 + 0.03 * J.clamp(t / 0.86, 0, 1) });
+        set("#s1-title", { opacity: cov });
+        // mist drifting over the far water, foreground water sliding the other way
+        for (let i = 0; i < 2; i++) set("#s1-mist-" + i, { opacity: 0.35 + 0.5 * J.kf(t, [[CHANT - 1, 0], [CHANT + 3, 1]]), x: J.noise1(t * 0.05 + i * 4, 30 + i) * 160 + (i ? -t * 3 : t * 2) });
+        set("#s1-water", { x: Math.sin(t * 0.21) * 34 - t * 3, y: Math.sin(t * 0.37 + 1) * 6 });
+        // the wound in close-up, blisters swelling and breaking one after another
+        const wOn = t >= WCUT && t < FACE;
+        set("#s1-wound", { opacity: wOn ? 1 : 0 });
+        set("#s1-wcam", { scale: 1 + 0.12 * J.clamp((t - WCUT) / (FACE - WCUT), 0, 1) });
+        PUSI.forEach((b, i) => {
+          const dt = t - b.t0;
+          const sw = J.clamp(dt / 0.45, 0, 1), br = J.clamp((dt - 0.75) / 0.12, 0, 1);
+          const k = dt < 0 ? 0 : 0.15 + 0.85 * Math.pow(sw, 0.6);
+          set(b.el, { opacity: dt < 0 || br >= 1 ? 0 : 1 - br, x: b.x - (b.el.width || b.h) / 2, y: b.y - b.h, scale: k * (1 + br * 0.5),
+            transformOrigin: "50% 100%" });
+        });
+
+        // --- camera: a very slow push, then in to the shoulder, then the face ---
+        const zoom = J.kf(t, [
+          [0, 1.02],
+          [WALK0, 1.06, "sine.inOut"],
+          [WALK1, 1.12, "sine.inOut"],
+          [WALK1 + 0.8, 1.12],
+          [PUS0 - 1.4, ZW, "power2.inOut"],
+          [FACE, ZW + 0.08],
+        ]);
+        const camY = J.kf(t, [
+          [0, 0],
+          [WALK1 + 0.8, 0],
+          [PUS0 - 1.4, CAMY, "power2.inOut"],
+          [FACE, CAMY + 6],
+        ]);
+        const camX = J.kf(t, [
+          [0, 0],
+          [WALK1 + 0.8, 0],
+          [PUS0 - 1.4, CAMX, "power2.inOut"],
+          [FACE, CAMX],
+        ]);
+        set("#s1-cam", { scale: zoom, x: camX, y: camY, transformOrigin: "50% 58%" });
+
+        // --- the chant: rings opening, light hanging from above ---
+        const chant = J.kf(t, [
+          [CHANT - 0.6, 0],
+          [CHANT + 2.2, 1, "sine.out"],
+          [WALK0, 0.85],
+          [WALK1 + 3, 0.2, "sine.inOut"],
+          [D, 0.1],
+        ]);
+        for (let i = 0; i < 4; i++) {
+          const p = ((t - CHANT) / 9 + i * 0.25) % 1;
+          const vis = t > CHANT - 0.3 && p >= 0;
+          set("#s1-ring-" + i, {
+            opacity: vis ? chant * 0.55 * Math.sin(Math.PI * J.clamp(p, 0, 1)) : 0,
+            scale: 0.18 + p * 1.5,
+          });
+        }
+        for (let i = 0; i < 4; i++) {
+          const sway = J.noise1(t * 0.22 + i * 3.1, i);
+          set("#s1-cur-" + i, {
+            opacity: chant * (0.45 + 0.3 * J.noise1(t * 0.3 + i * 5, i + 2)),
+            x: sway * 26,
+            scaleX: 0.8 + 0.25 * J.noise1(t * 0.18 + i, i + 6),
+            scaleY: 0.9 + 0.12 * sway,
+            transformOrigin: "50% 0%",
+          });
+        }
+
+        // --- arms: fast and out of step, then slowing almost to a stop ---
+        const ph = phaseAt(t);
+        const ampK = J.kf(t, [
+          [0, 1],
+          [SLOW0, 1],
+          [SLOW1, 0.28, "sine.inOut"],
+          [SLOW1 + 5, 0.16],
+        ]);
+        const riseK = J.kf(t, [
+          [ARMS0, 0],
+          [ARMS0 + 2.4, 1, "power2.out"],
+          [SLOW1, 0.92],
+          [SLOW1 + 7, 0.72, "sine.inOut"],
+          [D, 0.66],
+        ]);
+        const fade = J.kf(t, [
+          [PUS0 - 5, 1],
+          [PUS0 - 1.5, 0, "sine.inOut"],
+        ]);
+        arms.forEach(function (a, i) {
+          const ang =
+            a.amp * ampK * Math.sin(ph * a.freq * 6.283 + a.phi) +
+            2.5 * ampK * J.noise1(t * 1.3, a.seed);
+          set(a.el, {
+            rotation: ang,
+            y: (1 - riseK) * 320 + a.rise * riseK + (1 - ampK) * 26,
+            opacity: fade * (a.depth ? 0.45 : 1),
+          });
+        });
+
+        // --- the figure wading in: a far black shape that becomes a paper puppet ---
+        const walk = J.clamp((t - WALK0) / (WALK1 - WALK0), 0, 1);
+        const grow = 0.16 + 0.84 * J.kf(t, [
+          [WALK0, 0],
+          [WALK1, 1, "sine.inOut"],
+        ]);
+        // one rise and fall of the body per footfall
+        const stepPhase = walk * STEPN;
+        const bob = -Math.abs(Math.sin(stepPhase * Math.PI)) * 13 * grow;
+        const rock = Math.sin(stepPhase * Math.PI * 1) * 1.5;
+        const figVisible = t > WALK0 - 0.4;
+        // the cut from silhouette to detail happens as he reaches mid-ground
+        const detail = J.kf(t, [
+          [WALK0 + (WALK1 - WALK0) * 0.55, 0],
+          [WALK0 + (WALK1 - WALK0) * 0.78, 1, "sine.inOut"],
+        ]);
+        const figY = bob - (1 - grow) * 219;
+        const common = {
+          scale: grow * S,
+          y: figY,
+          rotation: rock,
+          x: (1 - walk) * -40,
+          transformOrigin: "50% 100%",
+        };
+        set("#s1-sil", Object.assign({ opacity: figVisible ? 1 - detail : 0 }, common));
+        set("#s1-fig", Object.assign({ opacity: figVisible ? detail : 0 }, common));
+
+        // ripples where each foot lands
+        for (let i = 0; i < STEPN; i++) {
+          const dt = t - stepT[i];
+          const sc = (WALK0 + ((WALK1 - WALK0) * (i + 0.5)) / STEPN - WALK0) / (WALK1 - WALK0);
+          const g = 0.16 + 0.84 * sc;
+          const w = 260 * g;
+          const el = "#s1-step-" + i;
+          if (dt < 0 || dt > 3.2) {
+            set(el, { opacity: 0 });
+            continue;
+          }
+          const p = dt / 3.2;
+          set(el, {
+            opacity: (1 - p) * 0.75 * fade,
+            width: w * (0.35 + p * 1.9),
+            height: w * (0.35 + p * 1.9) * 0.22,
+            left: 960 - (w * (0.35 + p * 1.9)) / 2 + (1 - sc) * -40,
+            top: 844 - (w * (0.35 + p * 1.9)) * 0.11 - (1 - g) * 219,
+          });
+        }
+
+        // --- the blisters swelling and breaking ---
+        pus.forEach(function (b, i) {
+          const dt = t - b.t0;
+          const el = "#s1-pus-" + i;
+          if (dt < 0 || dt > 1.5) {
+            set(el, { opacity: 0 });
+            return;
+          }
+          // swell for 0.55 s, hold, then break in 0.12 s
+          const swell = J.clamp(dt / 0.55, 0, 1);
+          const burst = J.clamp((dt - 0.8) / 0.14, 0, 1);
+          const r = b.r * (0.2 + 0.8 * Math.pow(swell, 0.6)) * (1 + burst * 0.9);
+          set(el, {
+            opacity: (1 - burst) * 0.95,
+            width: r * 2,
+            height: r * 2 * 0.85,
+            left: b.x - r,
+            top: b.y - r,
+          });
+        });
+
+        // --- the face: a slow push, breath moving the light ---
+        const faceIn = J.kf(t, [
+          [FACE - 0.5, 0],
+          [FACE + 1.1, 1, "sine.inOut"],
+        ]);
+        const breath = 0.5 + 0.5 * Math.sin((t - FACE) * 1.5);
+        set("#s1-face", {
+          opacity: faceIn,
+          scale: 1 + 0.085 * J.clamp((t - FACE) / (D - FACE), 0, 1),
+          transformOrigin: "46% 42%",
+        });
+        set("#s1-vig", { opacity: 0.7 + faceIn * (0.1 + 0.12 * breath) });
+
+        // --- press to black for the hand-off to the parchment ---
+        set("#s1-black", {
+          opacity: J.kf(t, [
+            [D - 2.1, 0],
+            [D - 0.05, 1, "power2.in"],
+          ]),
+        });
+      }
+
+      const tl = gsap.timeline({ paused: true });
+      tl.to(
+        {},
+        {
+          duration: D,
+          ease: "none",
+          onUpdate: function () {
+            render(tl.time());
+          },
+        },
+        0,
+      );
+      render(0);
+      window.__timelines["s1-void"] = tl;
+    })();
+  </script>
+</template>

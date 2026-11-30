@@ -1,0 +1,105 @@
+<template>
+  <style>
+    @font-face { font-family: "CapSong"; src: local("Songti SC Regular"), local("STSongti-SC-Regular"), local("Songti SC"), local("STSong"); font-weight: 400; }
+    @font-face { font-family: "CapSong"; src: local("Songti SC Bold"), local("STSongti-SC-Bold"), local("Songti SC"); font-weight: 700; }
+    @font-face { font-family: "CapSans"; src: local("PingFang SC"), local("PingFangSC-Regular"), local("Hiragino Sans GB"), local("Heiti SC"); font-weight: 400; }
+    @font-face { font-family: "CapSans"; src: local("PingFangSC-Semibold"), local("Hiragino Sans GB W6"), local("Heiti SC Medium"), local("Heiti SC"); font-weight: 600; }
+    #root { position: absolute; inset: 0; pointer-events: none; }
+
+    /* ---------------------------------------------------------------- dialogue */
+    .capgroup { position: absolute; left: 0; right: 0; bottom: 112px; text-align: center; overflow: visible; }
+    .capin { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .caplabel { max-width: 1320px; font-family: "CapSans", sans-serif; font-size: 28px; line-height: 38px;
+      color: #e9e1cc; text-shadow: 0 1px 0 #000, 0 0 10px rgba(0,0,0,.9); background: rgba(13,11,9,.55); padding: 2px 14px 2px 4px; }
+    .rolechip { display: inline-block; font-weight: 600; font-size: 25px; line-height: 34px; padding: 0 12px;
+      margin-right: 14px; color: #14110d; letter-spacing: 2px; border: 2px solid #14110d;
+      box-shadow: 0 0 0 1px rgba(233,225,204,.55); vertical-align: 1px; }
+    .dir { font-style: normal; opacity: .92; }
+    .dir::before { content: "‹ "; opacity: .55; }
+    .dir::after { content: " ›"; opacity: .55; }
+    .capline { max-width: 1520px; font-family: "CapSong", serif; font-weight: 700; font-size: 50px; line-height: 70px; }
+    .capline span { background: rgba(13,11,9,.66); padding: 2px 24px 4px; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+      border-top: 1px solid rgba(233,225,204,.28); border-bottom: 1px solid rgba(233,225,204,.28); }
+/*ROLES*/
+    .capline.inner span { font-style: italic; font-weight: 400; border-left: 2px solid currentColor; border-right: 2px solid currentColor;
+      border-top-color: transparent; border-bottom-color: transparent; }
+
+    /* --------------------------------------------------------------- sound cues */
+    .cue { position: absolute; left: 192px; width: 700px; overflow: visible; }
+    .cue.slot0 { top: 108px; }
+    .cue.slot1 { top: 270px; }
+    .cuein { background: rgba(12,11,9,.62); border-left: 3px solid #b9a86a; padding: 10px 16px 12px; }
+    .cuehead { display: flex; align-items: center; gap: 10px; font-family: "CapSans", sans-serif; font-weight: 600;
+      font-size: 22px; line-height: 28px; color: #d8c98e; letter-spacing: 3px; }
+    .cuetext { margin-top: 4px; font-family: "CapSans", sans-serif; font-size: 26px; line-height: 36px; color: #ece4cf;
+      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .cuebadge { flex: none; display: inline-block; width: 18px; height: 18px; }
+    .cb-sfx { border-radius: 50%; border: 2px solid #d8c98e; background: radial-gradient(circle, #d8c98e 0 3px, transparent 4px); }
+    .cb-amb { height: 14px; background: repeating-linear-gradient(180deg, #d8c98e 0 2px, transparent 2px 6px); }
+    .cb-trans { width: 13px; height: 13px; margin: 0 2px; border: 2px solid #d8c98e; transform: rotate(45deg); }
+    .cb-start { background: #d8c98e; }
+    .cb-end { border: 2px solid #d8c98e; }
+
+    /* ------------------------------------------------------------ setting cards */
+    .card { position: absolute; right: 192px; top: 108px; width: 560px; overflow: visible; }
+    .cardin { background: #e6dcc3; color: #1a1612; border: 4px double #1a1612; padding: 14px 20px 16px;
+      box-shadow: 6px 8px 0 rgba(0,0,0,.35); }
+    .cardhead { font-family: "CapSans", sans-serif; font-weight: 600; font-size: 24px; line-height: 32px; letter-spacing: 2px;
+      border-bottom: 1px solid #1a1612; padding-bottom: 6px; margin-bottom: 8px; }
+    .cardhead::before { content: "提示词 · "; opacity: .55; }
+    .cardbody { font-family: "CapSong", serif; font-size: 26px; line-height: 38px; }
+
+    /* ---------------------------------------------------------- place plaque */
+    .plaque { position: absolute; left: 192px; top: 640px; overflow: visible; }
+    .plaquein { display: inline-block; font-family: "CapSong", serif; font-weight: 700; font-size: 34px; line-height: 44px;
+      color: #1a1612; background: #ddd1b2; border: 3px solid #1a1612; outline: 1px solid #ddd1b2; padding: 8px 22px; }
+
+    /* --------------------------------------------------------------- footer */
+    #foot { position: absolute; left: 192px; bottom: 50px; width: 1536px; }
+    #foot-tx { display: inline-block; background: rgba(13,11,9,.5); padding: 0 8px; font-family: "CapSans", sans-serif; font-size: 22px; line-height: 28px; color: rgba(233,225,204,.85);
+      letter-spacing: 2px; text-shadow: 0 1px 2px #000; }
+    #foot-track { margin-top: 6px; height: 2px; background: rgba(233,225,204,.18); }
+    #foot-bar { height: 2px; background: rgba(233,225,204,.75); transform-origin: 0 50%; }
+  </style>
+  <div id="root" data-composition-id="captions" data-width="1920" data-height="1080">
+    <!--CAPTIONS-->
+    <!--CUES-->
+    <!--CARDS-->
+    <!--PLAQUE-->
+    <div id="foot" data-layout-allow-caption-zone><div id="foot-tx">AI 音频 · 单次生成</div><div id="foot-track"><div id="foot-bar"></div></div></div>
+  </div>
+  <script>
+    (function () {
+      const D = /*DATA*/null;
+      const tl = gsap.timeline({ paused: true });
+      // dialogue: quick ink-in, short exit, held dead still in between
+      D.screens.forEach((s) => {
+        const el = "#" + s.id + "-in";
+        tl.fromTo(el, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.16, ease: "power3.out" }, s.t0);
+        tl.to(el, { opacity: 0, duration: 0.1, ease: "power2.in" }, Math.max(s.t0 + 0.2, s.t1 - 0.1));
+      });
+      // sound cues: typewriter press from left to right, the older one dims when a newer lands
+      D.cues.forEach((c) => {
+        const box = "#" + c.id + "-in", tx = "#" + c.id + "-tx";
+        const type = Math.min(1.1, 0.25 + c.n * 0.012);
+        tl.fromTo(box, { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: 0.14, ease: "power3.out" }, c.t0);
+        tl.fromTo(tx, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: type, ease: "steps(" + Math.max(6, Math.round(c.n / 2)) + ")" }, c.t0 + 0.06);
+        if (c.dim) tl.to(box, { opacity: 0.5, duration: 0.3, ease: "power2.out" }, c.dim);
+        tl.to(box, { opacity: 0, duration: 0.35, ease: "power1.in" }, c.t1 - 0.36);
+      });
+      // setting cards: drop in like a pinned label, fade away
+      D.cards.forEach((c) => {
+        const el = "#" + c.id + "-in";
+        tl.fromTo(el, { opacity: 0, y: -14, rotation: -1.2 }, { opacity: 1, y: 0, rotation: 0, duration: 0.45, ease: "back.out(1.6)" }, c.t0);
+        tl.to(el, { opacity: 0, duration: 0.3, ease: "power2.in" }, c.t1 - 0.32);
+      });
+      D.plaques.forEach((p) => {
+        const el = "#" + p.id + "-in";
+        tl.fromTo(el, { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.5, ease: "expo.out" }, p.t0);
+        tl.to(el, { opacity: 0, duration: 0.3, ease: "power2.in" }, p.t1 - 0.32);
+      });
+      tl.fromTo("#foot-bar", { scaleX: 0 }, { scaleX: 1, duration: D.duration, ease: "none" }, 0);
+      window.__timelines["captions"] = tl;
+    })();
+  </script>
+</template>

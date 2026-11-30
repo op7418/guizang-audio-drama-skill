@@ -1,0 +1,54 @@
+{
+  "default": "copperplate",
+  "presets": {
+    "copperplate": {
+      "name": "铜版画纸偶剧场",
+      "lock": "19世纪维多利亚时期铜版画蚀刻插画风格，细密的排线与交叉阴影，墨黑线条，做旧纸张颗粒质感，有限色：煤黑、铁灰、病态的淡黄、少量暗红。画面中没有任何文字、字母、水印或边框。",
+      "cutout": {"rim": 5, "rimColor": [236, 228, 208], "shadow": [10, 12], "shadowAlpha": 0.38},
+      "captions": {"serif": "Songti SC", "sans": "Hiragino Sans GB", "ink": "#efe7d2", "plate": "rgba(13,11,9,.66)", "card": "#e6dcc3", "accents": ["#efe7d2", "#bdb7ff", "#e3c063", "#e08f7a", "#9fd3c7"]},
+      "fog": ["#b9a86a", "#3a3830"]
+    },
+    "ink-shadow": {
+      "name": "水墨皮影",
+      "lock": "中国传统皮影戏与水墨画结合的风格，镂空雕花的半透明皮影人偶，墨色晕染的宣纸背景，朱红、靛青、赭石点缀，边缘有雕刻的镂空纹样，灯光从幕后透出。画面中没有任何文字、印章、水印或边框。",
+      "cutout": {"rim": 0, "rimColor": [0, 0, 0], "shadow": [6, 8], "shadowAlpha": 0.25},
+      "captions": {"serif": "Songti SC", "sans": "Hiragino Sans GB", "ink": "#f3ead6", "plate": "rgba(30,20,12,.6)", "card": "#efe3c8", "accents": ["#f3ead6", "#d9534f", "#5b8fb9", "#c99a4b", "#7fb069"]},
+      "fog": ["#e8e0cc", "#6b6458"]
+    },
+    "papercut": {
+      "name": "彩色剪纸拼贴",
+      "lock": "多层彩色卡纸剪纸拼贴风格，每个形体都是剪下来的纸片，边缘略带毛糙和纸纤维，层与层之间有柔和的投影，平涂的饱和色块，少量手绘线条。画面中没有任何文字、字母、水印或边框。",
+      "cutout": {"rim": 3, "rimColor": [250, 246, 238], "shadow": [8, 10], "shadowAlpha": 0.32},
+      "captions": {"serif": "Songti SC", "sans": "Hiragino Sans GB", "ink": "#fffaf0", "plate": "rgba(20,20,30,.6)", "card": "#fff4dc", "accents": ["#fffaf0", "#ff8a5b", "#5bc0eb", "#fde74c", "#9bc53d"]},
+      "fog": ["#dfe7ef", "#7d8a99"]
+    },
+    "storybook-cel": {
+      "name": "明亮绘本插画（Q 版厚涂）",
+      "lock": "明亮温暖的日系绘本插画风格，柔和的厚涂上色，干净的轮廓线，丰富的室内道具与暖色灯光，景深虚化的前景花草，空气中有细小的光尘。画面中没有任何文字、字母、水印或边框。",
+      "cutout": {"rim": 6, "rimColor": [255, 255, 255], "shadow": [0, 10], "shadowAlpha": 0.22},
+      "captions": {"serif": "Songti SC", "sans": "Hiragino Sans GB", "ink": "#ffffff", "plate": "rgba(40,30,60,.55)", "card": "#fff7ea", "accents": ["#ffffff", "#b9a7ff", "#ffb4c8", "#ffd36e", "#8fd3ff"]},
+      "fog": ["#f2e6ff", "#8c7ab8"]
+    },
+    "noir-manga": {
+      "name": "黑白网点漫画",
+      "lock": "黑白漫画分镜风格，浓重的墨块与留白对比，网点纸灰阶，速度线和粗细变化的钢笔线，强烈的明暗与透视。只有黑、白和灰色网点，没有彩色。画面中没有任何文字、拟声字、对话框、水印或边框。",
+      "cutout": {"rim": 4, "rimColor": [255, 255, 255], "shadow": [0, 0], "shadowAlpha": 0.0},
+      "captions": {"serif": "Songti SC", "sans": "Hiragino Sans GB", "ink": "#ffffff", "plate": "rgba(0,0,0,.72)", "card": "#f4f4f4", "accents": ["#ffffff", "#ffd400", "#ff5a5a", "#7fdcff", "#b6ff8a"]},
+      "fog": ["#d8d8d8", "#3a3a3a"]
+    },
+    "woodcut": {
+      "name": "表现主义木刻版画",
+      "lock": "表现主义黑白木刻版画风格，粗犷的刀刻线条与大块黑色，夸张变形的透视和人物，木纹肌理，只有一种强调色：暗红。画面中没有任何文字、签名、水印或边框。",
+      "cutout": {"rim": 5, "rimColor": [238, 232, 220], "shadow": [10, 12], "shadowAlpha": 0.35},
+      "captions": {"serif": "Songti SC", "sans": "Hiragino Sans GB", "ink": "#eee8dc", "plate": "rgba(10,10,10,.7)", "card": "#eee8dc", "accents": ["#eee8dc", "#c0392b", "#d4c08a", "#9aa5b1", "#e8a87c"]},
+      "fog": ["#cfc8bb", "#2c2a28"]
+    },
+    "oil-storybook": {
+      "name": "厚涂油画",
+      "lock": "古典厚涂油画风格，可见的笔触和画布肌理，伦勃朗式的明暗对比与暖色主光，背景沉入暗部，色彩浓郁但克制。画面中没有任何文字、签名、水印或边框。",
+      "cutout": {"rim": 0, "rimColor": [0, 0, 0], "shadow": [12, 14], "shadowAlpha": 0.4},
+      "captions": {"serif": "Songti SC", "sans": "Hiragino Sans GB", "ink": "#f4ead8", "plate": "rgba(16,10,6,.62)", "card": "#efe2c6", "accents": ["#f4ead8", "#e0a458", "#9db4c0", "#d17a6b", "#a7c4a0"]},
+      "fog": ["#c9b48a", "#3b2f24"]
+    }
+  }
+}
