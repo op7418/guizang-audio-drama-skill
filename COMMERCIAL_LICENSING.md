@@ -1,4 +1,4 @@
-# 归藏 audio drama skill 商业授权合作说明
+# 歸藏 audio drama skill 商业授权合作说明
 
 本项目采用 GNU AGPL-3.0 作为许可证，适用范围见 [README](README.md#license)。
 
@@ -6,7 +6,7 @@
 
 ## 合作方式
 
-沿用 [归藏 Skill 系列商业授权合作框架](https://github.com/op7418/guizang-social-card-skill/blob/main/COMMERCIAL_LICENSING.md)，可讨论以下方式：
+沿用 [歸藏 Skill 系列商业授权合作框架](https://github.com/op7418/guizang-social-card-skill/blob/main/COMMERCIAL_LICENSING.md)，可讨论以下方式：
 
 - **深度内置授权**：将“音频配画面”的制作能力接入自有产品，协商产品适配、效果优化、署名和白标范围。
 - **上架与露出合作**：在 Agent、插件或工作流平台上架，协商支持范围、品牌露出和版本更新安排。
@@ -16,7 +16,7 @@
 
 ## 如何联系
 
-请通过 [归藏的 X 主页](https://x.com/op7418) 联系作者，并说明：
+请通过 [歸藏的 X 主页](https://x.com/op7418) 联系作者，并说明：
 
 1. 产品或平台名称、接入方式与目标用户。
 2. 预计使用规模、收费方式和希望上线的时间。

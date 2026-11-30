@@ -1,4 +1,4 @@
 interface:
-  display_name: "归藏 audio drama skill"
+  display_name: "歸藏 audio drama skill"
   short_description: "把 AI 生成的多人广播剧配成带插画、字幕和提示词展示的视频，只用静态图加代码动画，成本是视频模型的几十分之一"
   default_prompt: "请使用 $guizang-audio-drama-skill，把这段广播剧音频配成视频，生成它的提示词在同一个文件夹里，先确认画风和积分上限。"

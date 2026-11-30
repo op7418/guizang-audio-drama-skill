@@ -1,4 +1,4 @@
-# 归藏 audio drama skill
+# 歸藏 audio drama skill
 
 **广播剧做好了，画面也该有了。**
 
@@ -15,7 +15,7 @@
 
 最大的特点是便宜：**只用即梦的图像模型出静态图，所有运动和特效都由代码完成，不调用视频模型。** 一支 5 分钟的成片，出图加音频一共 324 积分；同样的长度用 Seedance 2.5 直接生成要 6,000–19,200 积分。
 
-![归藏 audio drama skill：首帧封面](assets/readme/hero.jpg)
+![歸藏 audio drama skill：首帧封面](assets/readme/hero.jpg)
 
 <!-- 在这里粘贴上传到 GitHub 后的演示视频附件地址。演示视频不随 skill 安装包分发。 -->
 
@@ -214,7 +214,7 @@ python3 -m unittest discover -s tests
 
 欢迎在 [Issues](https://github.com/op7418/guizang-audio-drama-skill/issues) 分享作品、问题和改进建议。反馈时最好带上使用的 AI 工具、画风、失败的阶段，以及脱敏后的日志或画面。
 
-如果你还想让 AI 做软件宣传片，可以看看 [归藏 product video skill](https://github.com/op7418/guizang-product-video-skill)。
+如果你还想让 AI 做软件宣传片，可以看看 [歸藏 product video skill](https://github.com/op7418/guizang-product-video-skill)。
 
 ## License
 

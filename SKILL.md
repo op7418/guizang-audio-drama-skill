@@ -5,7 +5,7 @@ description: Turn a finished AI audio drama (广播剧/有声剧/多人配音, e
 argument-hint: "[audio file] [prompt script] [style]"
 ---
 
-# 归藏 audio drama skill · 广播剧配画面
+# 歸藏 audio drama skill · 广播剧配画面
 
 The picture is built from stills, the motion from code: every layer is an image the program moves
 (parallax planes, paper-puppet poses, sprites, fog drawn once on canvas), every beat is pinned to the
