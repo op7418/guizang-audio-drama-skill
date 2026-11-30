@@ -8,6 +8,7 @@
 ![Claude Code](https://img.shields.io/badge/Claude-Code-D97757?style=flat-square)
 ![Codex](https://img.shields.io/badge/Codex-supported-252525?style=flat-square)
 ![Devin](https://img.shields.io/badge/Devin-supported-252525?style=flat-square)
+[![即梦 CLI](https://img.shields.io/badge/%E5%8D%B3%E6%A2%A6-CLI-1F6FEB?style=flat-square)](https://jimeng.jianying.com/ai-tool/install)
 
 把一段 AI 生成的多人广播剧（比如 SeedAudio 1.5 一次出的 5 分钟成品），连同生成它的提示词一起交给 AI，就能做成一支带插画、带完整字幕、还把提示词“演”给观众看的 1080p 视频。
 
