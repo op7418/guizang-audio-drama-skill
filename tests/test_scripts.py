@@ -120,6 +120,27 @@ class ImgtoolsTest(unittest.TestCase):
         self.assertGreater(out.getpixel((50, 50))[3], 200)
 
 
+class BuildPromptTest(unittest.TestCase):
+    def test_fill_and_check(self):
+        tmp = pathlib.Path(tempfile.mkdtemp())
+        (tmp / "novel.txt").write_text("第一章\n外面下着雨。\n……\n“我们走吧。”他推开了门。\n第二章\n别的\n", encoding="utf-8")
+        (tmp / "prompts").mkdir()
+        (tmp / "prompts" / "段1.tpl").write_text(
+            "开头。\n===正文开始===\n【旁白】{{外面~雨。}}\n〔转场：雨声渐弱〕\n【小明】{{“我们~走吧。”}}\n【旁白】{{他推~门。}}\n===正文结束===\n",
+            encoding="utf-8")
+        script = str(SKILL / "scripts" / "build_prompt.py")
+        args = ["novel.txt", "--from", "第一章", "--to", "第二章", "--skip", "……"]
+        r = subprocess.run([sys.executable, script, "fill", *args], cwd=tmp, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        out = (tmp / "prompts" / "段1.txt").read_text(encoding="utf-8")
+        self.assertIn("【小明】“我们走吧。”", out)
+        r = subprocess.run([sys.executable, script, "check", *args, "prompts/段1.txt"], cwd=tmp, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        (tmp / "prompts" / "段1.txt").write_text(out.replace("推开", "打开"), encoding="utf-8")
+        r = subprocess.run([sys.executable, script, "check", *args, "prompts/段1.txt"], cwd=tmp, capture_output=True, text=True)
+        self.assertNotEqual(r.returncode, 0)
+
+
 class StylesTest(unittest.TestCase):
     def test_presets_complete(self):
         styles = json.loads((SKILL / "assets" / "styles.json").read_text(encoding="utf-8"))
